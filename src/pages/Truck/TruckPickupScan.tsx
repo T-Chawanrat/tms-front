@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import ConfirmModal from "../../components/tms/modal/ConfirmModal";
+import CancelDeleteRequestButton from "../../components/tms/button/CancelDeleteRequestButton";
 import AxiosInstance from "../../services/apiClient";
 
 type Truck = {
@@ -13,6 +14,7 @@ type Truck = {
   route_code: string | null;
   route_name: string | null;
   is_close: string | null;
+  is_delete_req?: string | null;
   is_go: string | null;
 };
 type Item = { serial_id: string | number; serial_no: string; pickup_name: string | null };
@@ -85,15 +87,18 @@ export default function TruckPickupScan() {
             <p className="mt-0.5 text-xs text-slate-500">ตรวจสอบรายการสินค้าตามใบปิดบรรทุกที่เลือกไว้</p>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={() => setConfirmOpen(true)}
-          disabled={loading || deleting || !truck || closed || items.length > 0}
-          title={items.length ? "นำสินค้าออกจากรถให้หมดก่อนจึงจะลบใบรถได้" : closed ? "ใบรถปิดบรรทุกแล้ว" : undefined}
-          className="h-9 shrink-0 rounded-md border border-red-300 bg-red-100 px-2.5 text-sm text-red-700 hover:bg-red-200 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400"
-        >
-          ลบใบปิดบรรทุก
-        </button>
+        <div className="flex shrink-0 items-center gap-2">
+          <CancelDeleteRequestButton key={truckId} requested={truck?.is_delete_req} truckCode={truck?.truck_code} url={`/pickup-trucks/${encodeURIComponent(truckId || "")}/delete-request`} />
+          <button
+            type="button"
+            onClick={() => setConfirmOpen(true)}
+            disabled={loading || deleting || !truck || closed || items.length > 0}
+            title={items.length ? "นำสินค้าออกจากรถให้หมดก่อนจึงจะลบใบรถได้" : closed ? "ใบรถปิดบรรทุกแล้ว" : undefined}
+            className="h-9 shrink-0 rounded-md border border-red-300 bg-red-100 px-2.5 text-sm text-red-700 hover:bg-red-200 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400"
+          >
+            ลบใบปิดบรรทุก
+          </button>
+        </div>
       </header>
       {error && (
         <p role="alert" className="mb-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">

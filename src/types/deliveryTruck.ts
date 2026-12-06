@@ -10,6 +10,7 @@ export type DeliveryTruckRow = {
   count_box: number;
   status: string;
   is_close?: string | null;
+  is_delete_req?: string | null;
   is_go?: string | null;
   is_completed?: string | null;
   route_code?: string | null;
@@ -41,6 +42,7 @@ export type DeliveryProductRow = {
 };
 
 export type DeliveryTruck = {
+  is_delete_req?: string | null;
   warehouse_id: number | null;
   route_id: number | null;
   is_close: string | null;

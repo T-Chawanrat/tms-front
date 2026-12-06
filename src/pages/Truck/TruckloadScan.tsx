@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ConfirmModal from "../../components/tms/modal/ConfirmModal";
+import CancelDeleteRequestButton from "../../components/tms/button/CancelDeleteRequestButton";
 import { ArrowLeft } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 
@@ -427,15 +428,18 @@ export default function TruckloadScan() {
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setDeleteConfirmOpen(true)}
-          disabled={disabled || scannedRows.length > 0}
-          title={scannedRows.length > 0 ? "นำสินค้าออกจากรถให้หมดก่อนจึงจะลบใบปิดบรรทุกได้" : undefined}
-          className="h-9 shrink-0 rounded-md border border-red-300 bg-red-100 px-2.5 text-sm text-red-700 outline-none transition hover:bg-red-200 focus:border-red-500 focus:ring-2 focus:ring-red-100 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400"
-        >
-          ลบใบปิดบรรทุก
-        </button>
+        <div className="flex shrink-0 items-center gap-2">
+          <CancelDeleteRequestButton key={truckLoadId} requested={truckLoad?.is_delete_req} truckCode={truckLoad?.truck_code} url={`/truck-loads/${truckLoadId}/delete-request`} />
+          <button
+            type="button"
+            onClick={() => setDeleteConfirmOpen(true)}
+            disabled={disabled || scannedRows.length > 0}
+            title={scannedRows.length > 0 ? "นำสินค้าออกจากรถให้หมดก่อนจึงจะลบใบปิดบรรทุกได้" : undefined}
+            className="h-9 shrink-0 rounded-md border border-red-300 bg-red-100 px-2.5 text-sm text-red-700 outline-none transition hover:bg-red-200 focus:border-red-500 focus:ring-2 focus:ring-red-100 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400"
+          >
+            ลบใบปิดบรรทุก
+          </button>
+        </div>
       </header>
 
       <section className="mb-3 shrink-0 rounded-lg border border-slate-200 bg-white px-3 py-2.5 shadow-sm">

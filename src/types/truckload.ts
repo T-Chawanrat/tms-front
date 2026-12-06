@@ -46,6 +46,7 @@ export type TruckLoadRow = {
   to_warehouse_id: number | null;
   job_id: number | null;
   is_close: string | null;
+  is_delete_req?: string | null;
   is_go: string | null;
   is_completed: string | null;
   is_arrived: string | null;
@@ -96,6 +97,7 @@ export type VehicleLoadRow = {
 export type VehicleLoadResponse = { success?: boolean; data: VehicleLoadRow[]; loaded?: VehicleLoadRow[]; total?: number };
 
 export type TruckLoadDetail = {
+  is_delete_req?: string | null;
   truck_load_id: number;
   truck_code: string;
   warehouse_id: number | null;

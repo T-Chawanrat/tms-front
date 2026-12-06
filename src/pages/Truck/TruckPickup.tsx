@@ -1,4 +1,5 @@
 import Input from "../../components/tms/form/Input";
+import DeleteRequestBadge from "../../components/tms/table/DeleteRequestBadge";
 import RefreshButton from "../../components/tms/button/RefreshButton";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -30,6 +31,7 @@ type PickupTruck = {
   route_code: string | null;
   route_name: string | null;
   is_close: string | null;
+  is_delete_req?: string | null;
   is_go: string | null;
   is_completed: string | null;
 };
@@ -120,8 +122,8 @@ export default function TruckPickup() {
       {
         field: "truck_code",
         headerName: "เลขที่ใบรถเข้ารับ",
-        width: 190,
-        renderCell: ({ value }) => <div className="flex h-full items-center font-semibold text-blue-700">{display(value)}</div>,
+        width: 260,
+        renderCell: ({ value, row }) => <div className="flex h-full items-center gap-2 font-semibold text-blue-700"><span>{display(value)}</span><DeleteRequestBadge requested={row.is_delete_req} /></div>,
       },
       {
         field: "route_name",

@@ -10,6 +10,7 @@ import DataGrid from "../../components/tms/table/DataGrid";
 import SearchableSelect from "../../components/tms/form/SearchableSelect";
 import DatePicker from "../../components/tms/form/DatePicker";
 import Select from "../../components/tms/form/Select";
+import DeleteRequestBadge from "../../components/tms/table/DeleteRequestBadge";
 import AxiosInstance from "../../services/apiClient";
 import { formatCodeNameOption, formatThaiNumber } from "../../utils/textSanitizer";
 import { formatThaiDateTime } from "../../utils/dateTime";
@@ -400,9 +401,9 @@ export default function TruckLoadCreate() {
       {
         field: "truck_code",
         headerName: "เลขใบปิดบรรทุก",
-        width: 190,
+        width: 260,
         minWidth: 175,
-        renderCell: (params) => <div className="flex h-full w-full items-center font-semibold text-blue-700">{params.row.truck_code || "-"}</div>,
+        renderCell: (params) => <div className="flex h-full w-full items-center gap-2 font-semibold text-blue-700"><span>{params.row.truck_code || "-"}</span><DeleteRequestBadge requested={params.row.is_delete_req} /></div>,
       },
       {
         field: "warehouse_name",

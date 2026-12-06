@@ -278,7 +278,7 @@ export default function TruckLoadPrint() {
                   <div className="mt-[4mm] text-[11px] leading-[1.4]">
                     <div className="font-bold">บริษัท ทรานเทค แมนเนจเม้นท์ กรุ๊ป จำกัด</div>
                     <div>เลขที่ 19/13 หมู่2 ตำบลคลองข่อย อำเภอปากเกร็ด จังหวัดนนทบุรี 11120</div>
-                    <div>เลขประจำตัวผู้เสียภาษีอากร 0105560067074</div>
+                    <div>เลขประจำตัวผู้เสียภาษี 0105560067074</div>
                   </div>
                 </div>
 
