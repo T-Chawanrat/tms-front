@@ -420,7 +420,7 @@ export default function ReceiveHeaderForm({
                       : !form.shipper_id
                         ? "เลือกผู้ส่งก่อน"
                         : roCodes.length === 0
-                          ? "ไม่มีเอกสารรับกลับ"
+                          ? "ไม่มีรูปเอกสารรับกลับ"
                           : "เลือกเอกสารรับกลับ",
                   },
                   ...roCodes.map((item) => ({ value: String(item.ro_code_id), label: `${item.ro_code} - ${item.ro_name}` })),
