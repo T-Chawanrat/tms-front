@@ -2,7 +2,7 @@ import { useState } from "react";
 import dayjs, { Dayjs } from "dayjs";
 import { DatePicker as MuiDatePicker } from "@mui/x-date-pickers/DatePicker";
 
-type DatePickerVariant = "default" | "compact";
+type DatePickerVariant = "default" | "compact" | "form";
 
 type DatePickerProps = {
   value: string | null | undefined;
@@ -22,17 +22,20 @@ type DatePickerProps = {
 
 const getDatePickerSx = (variant: DatePickerVariant) => {
   const isCompact = variant === "compact";
+  const height = isCompact ? "36px" : "40px";
+  const radius = isCompact ? "8px !important" : "12px !important";
 
   return {
     width: "100%",
 
     "& .MuiInputBase-root, & .MuiOutlinedInput-root": {
-      height: isCompact ? "36px" : "42px",
-      minHeight: isCompact ? "36px" : "42px",
-      borderRadius: isCompact ? "8px !important" : "12px !important",
+      height,
+      minHeight: height,
+      borderRadius: radius,
       backgroundColor: "#fff",
       fontSize: isCompact ? "13px" : "14px",
-      color: "#334155",
+      color: "#0f172a",
+      fontFamily: "inherit",
       overflow: "hidden",
       cursor: "pointer",
       boxSizing: "border-box",
@@ -41,12 +44,12 @@ const getDatePickerSx = (variant: DatePickerVariant) => {
     "& .MuiOutlinedInput-notchedOutline": {
       borderColor: "#e2e8f0 !important",
       borderWidth: "1px !important",
-      borderRadius: isCompact ? "8px !important" : "12px !important",
+      borderRadius: radius,
     },
 
     "& fieldset": {
       borderColor: "#e2e8f0 !important",
-      borderRadius: isCompact ? "8px !important" : "12px !important",
+      borderRadius: radius,
     },
 
     "& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline": {
@@ -54,24 +57,22 @@ const getDatePickerSx = (variant: DatePickerVariant) => {
     },
 
     "& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline": {
-      borderColor: "#3b82f6 !important",
+      borderColor: "#60a5fa !important",
       borderWidth: "1px !important",
     },
 
     "& .MuiOutlinedInput-root.Mui-focused": {
-      boxShadow: isCompact
-        ? "0 0 0 2px rgba(59, 130, 246, 0.10)"
-        : "0 0 0 3px rgba(59, 130, 246, 0.12)",
+      boxShadow: "0 0 0 2px #dbeafe",
     },
 
     "& .MuiInputBase-input": {
-      height: isCompact ? "36px" : "42px",
-      minHeight: isCompact ? "36px" : "42px",
+      height,
+      minHeight: height,
       boxSizing: "border-box",
-      padding: isCompact ? "0 10px" : "9px 14px",
+      padding: isCompact ? "0 10px" : "0 12px",
       fontSize: isCompact ? "13px" : "14px",
       lineHeight: isCompact ? "36px" : "normal",
-      color: "#334155",
+      color: "#0f172a",
       cursor: "pointer",
     },
 
@@ -81,8 +82,8 @@ const getDatePickerSx = (variant: DatePickerVariant) => {
     },
 
     "& .MuiInputAdornment-root": {
-      height: isCompact ? "36px" : "42px",
-      maxHeight: isCompact ? "36px" : "42px",
+      height,
+      maxHeight: height,
     },
 
     "& .MuiIconButton-root": {

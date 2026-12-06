@@ -1,9 +1,11 @@
+import Input from "../../components/tms/form/Input";
 import { useEffect, useMemo, useState } from "react";
 import type { GridColDef } from "@mui/x-data-grid";
-import { DatePicker } from "@mui/x-date-pickers/DatePicker";
-import type { Dayjs } from "dayjs";
-import { Download, FileText, RefreshCw, Search } from "lucide-react";
-import * as XLSX from "xlsx";
+import DatePicker from "../../components/tms/form/DatePicker";
+import { FileText, Search } from "lucide-react";
+import { exportExcelRecords } from "../../utils/exportExcel";
+import RefreshButton from "../../components/tms/button/RefreshButton";
+import ExportExcelButton from "../../components/tms/button/ExportExcelButton";
 
 import DataGrid from "../../components/tms/table/DataGrid";
 import AxiosInstance from "../../services/apiClient";
@@ -48,8 +50,8 @@ export default function PendingReportReceive() {
   const [search, setSearch] = useState("");
   const [customerId, setCustomerId] = useState("");
   const [toWarehouseId, setToWarehouseId] = useState("");
-  const [dateFrom, setDateFrom] = useState<Dayjs | null>(null);
-  const [dateTo, setDateTo] = useState<Dayjs | null>(null);
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -77,8 +79,8 @@ export default function PendingReportReceive() {
             search: search || undefined,
             customer_id: customerId || undefined,
             to_warehouse_id: toWarehouseId || undefined,
-            date_from: dateFrom?.format("YYYY-MM-DD"),
-            date_to: dateTo?.format("YYYY-MM-DD"),
+            date_from: dateFrom || undefined,
+            date_to: dateTo || undefined,
           },
         });
         if (active) setRows(Array.isArray(response.data.data) ? response.data.data.map((row, index) => ({ ...row, idx: index + 1 })) : []);
@@ -153,7 +155,7 @@ export default function PendingReportReceive() {
   );
 
   const exportExcel = () => {
-    const worksheet = XLSX.utils.json_to_sheet(
+    const exportRows = (
       rows.map((row) => ({
         ลำดับ: row.idx,
         เลขที่บิล: row.receive_code || "",
@@ -175,11 +177,9 @@ export default function PendingReportReceive() {
         COD: row.cod || 0,
         เงื่อนไขการจัดส่ง: row.remark || "-",
         จัดส่งสำเร็จ: row.status_message || "",
-      })),
+      }))
     );
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "รายงานตามบิล");
-    XLSX.writeFile(workbook, "delivery-pending-report-receive.xlsx");
+    exportExcelRecords(exportRows, "delivery-pending-report-receive.xlsx", "รายงานตามบิล");
   };
 
   return (
@@ -208,11 +208,11 @@ export default function PendingReportReceive() {
             ค้นหา
             <span className="relative mt-1 block">
               <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input
+              <Input
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="บิล, SN หรือ ref"
-                className="h-9 w-full rounded-md border border-slate-300 pl-9 pr-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="!h-9 !rounded-md !pl-9"
               />
             </span>
           </label>
@@ -224,6 +224,7 @@ export default function PendingReportReceive() {
               placeholder="เลือกเจ้าของงาน"
               autoWidthDropdown
               className="mt-1 [&>div]:h-9"
+              controlClassName="!rounded-md"
               options={[{ value: "", label: "ทุกเจ้าของงาน" }, ...customers.map((customer) => ({ value: String(customer.id), label: customer.code ? `${customer.code} - ${customer.name}` : customer.name }))]}
             />
           </div>
@@ -234,6 +235,7 @@ export default function PendingReportReceive() {
               onChange={setToWarehouseId}
               placeholder="ทุกคลัง"
               className="mt-1 [&>div]:h-9"
+              controlClassName="!rounded-md"
               options={[{ value: "", label: "ทุกคลัง" }, ...warehouses.flatMap((warehouse) => {
                 const id = warehouse.warehouse_id ?? warehouse.id;
                 const name = warehouse.warehouse_name ?? warehouse.name;
@@ -241,35 +243,21 @@ export default function PendingReportReceive() {
               })]}
             />
           </div>
-          <DatePicker
-            label="วันที่จัดส่ง ตั้งแต่"
-            value={dateFrom}
-            onChange={setDateFrom}
-            format="DD/MM/YYYY"
-            slotProps={{ textField: { size: "small", fullWidth: true } }}
-          />
-          <DatePicker
-            label="ถึงวันที่"
-            value={dateTo}
-            onChange={setDateTo}
-            format="DD/MM/YYYY"
-            slotProps={{ textField: { size: "small", fullWidth: true } }}
-          />
+          <div className="text-xs font-medium text-slate-600">
+            <div className="flex justify-between"><span>วันที่จัดส่ง ตั้งแต่</span>{dateFrom && <button type="button" onClick={() => setDateFrom("")} className="text-slate-500 hover:text-slate-700">ล้าง</button>}</div>
+            <div className="mt-1 [&_.MuiOutlinedInput-root]:!rounded-md [&_fieldset]:!rounded-md">
+              <DatePicker variant="compact" value={dateFrom} onChange={setDateFrom} placeholder="วันที่จัดส่ง ตั้งแต่" />
+            </div>
+          </div>
+          <div className="text-xs font-medium text-slate-600">
+            <div className="flex justify-between"><span>ถึงวันที่</span>{dateTo && <button type="button" onClick={() => setDateTo("")} className="text-slate-500 hover:text-slate-700">ล้าง</button>}</div>
+            <div className="mt-1 [&_.MuiOutlinedInput-root]:!rounded-md [&_fieldset]:!rounded-md">
+              <DatePicker variant="compact" value={dateTo} onChange={setDateTo} placeholder="ถึงวันที่" />
+            </div>
+          </div>
           <div className="flex justify-end gap-2">
-            <button
-              type="button"
-              onClick={() => setRefreshKey((value) => value + 1)}
-              className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              <RefreshCw size={15} /> รีเฟรช
-            </button>
-            <button
-              type="button"
-              onClick={exportExcel}
-              className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-md bg-emerald-600 px-3 text-sm font-semibold text-white hover:bg-emerald-700"
-            >
-              <Download size={15} /> Export Excel
-            </button>
+            <RefreshButton onClick={() => setRefreshKey((value) => value + 1)} iconSize={15} className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-700 hover:bg-slate-50" />
+            <ExportExcelButton onClick={exportExcel} iconSize={15} className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-md border border-emerald-200 bg-emerald-50 px-3 text-sm font-semibold text-emerald-700 hover:bg-emerald-100" />
           </div>
         </div>
       </section>

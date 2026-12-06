@@ -1,10 +1,12 @@
+import Input from "../../components/tms/form/Input";
 import Select from "../../components/tms/form/Select";
 import { useEffect, useMemo, useState } from "react";
 import type { GridColDef } from "@mui/x-data-grid";
-import { DatePicker } from "@mui/x-date-pickers/DatePicker";
-import type { Dayjs } from "dayjs";
-import { Download, RefreshCw, Search, Truck } from "lucide-react";
-import * as XLSX from "xlsx";
+import DatePicker from "../../components/tms/form/DatePicker";
+import { Search, Truck } from "lucide-react";
+import { exportExcelRecords } from "../../utils/exportExcel";
+import RefreshButton from "../../components/tms/button/RefreshButton";
+import ExportExcelButton from "../../components/tms/button/ExportExcelButton";
 
 import DataGrid from "../../components/tms/table/DataGrid";
 import AxiosInstance from "../../services/apiClient";
@@ -39,8 +41,8 @@ export default function PendingReportDt() {
   const [rows, setRows] = useState<DeliveryDtRow[]>([]);
   const [search, setSearch] = useState("");
   const [deliveryStatus, setDeliveryStatus] = useState("PENDING");
-  const [dateFrom, setDateFrom] = useState<Dayjs | null>(null);
-  const [dateTo, setDateTo] = useState<Dayjs | null>(null);
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -55,8 +57,8 @@ export default function PendingReportDt() {
           params: {
             search: search || undefined,
             delivery_status: deliveryStatus,
-            date_from: dateFrom?.format("YYYY-MM-DD"),
-            date_to: dateTo?.format("YYYY-MM-DD"),
+            date_from: dateFrom || undefined,
+            date_to: dateTo || undefined,
           },
         });
         if (active) setRows(Array.isArray(response.data.data) ? response.data.data.map((row, index) => ({ ...row, idx: index + 1 })) : []);
@@ -136,7 +138,7 @@ export default function PendingReportDt() {
   );
 
   const exportExcel = () => {
-    const worksheet = XLSX.utils.json_to_sheet(
+    const exportRows = (
       rows.map((row) => ({
         ลำดับ: row.idx,
         เลขใบรถกระจาย: row.truck_code,
@@ -150,11 +152,9 @@ export default function PendingReportDt() {
         "คืนคลัง": row.returned_sn || 0,
         "ค้างส่ง": row.pending_sn ?? Math.max(Number(row.total_sn || 0) - Number(row.delivered_sn || 0) - Number(row.returned_sn || 0), 0),
         วันที่สร้าง: formatReportDateTime(row.created_date),
-      })),
+      }))
     );
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "รายงานตาม DT");
-    XLSX.writeFile(workbook, "delivery-pending-report-dt.xlsx");
+    exportExcelRecords(exportRows, "delivery-pending-report-dt.xlsx", "รายงานตาม DT");
   };
 
   return (
@@ -185,47 +185,33 @@ export default function PendingReportDt() {
             ค้นหา
             <span className="relative mt-1 block">
               <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input
+              <Input
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="DT, คนขับ, Username หรือทะเบียนรถ"
-                className="h-9 w-full rounded-md border border-slate-300 pl-9 pr-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="!h-9 !rounded-md !pl-9"
               />
             </span>
           </label>
           <label className="block text-xs font-medium text-slate-600">
             สถานะจัดส่ง
-            <Select value={String(deliveryStatus)} onChange={(next) => setDeliveryStatus(next)} options={[{ value: "ALL", label: "ทั้งหมด" }, { value: "PENDING", label: "ค้างส่ง" }, { value: "DELIVERED", label: "สำเร็จ / คืนคลัง" }]} className="mt-1 !h-9 rounded-md" />
+            <Select value={String(deliveryStatus)} onChange={(next) => setDeliveryStatus(next)} options={[{ value: "ALL", label: "ทั้งหมด" }, { value: "PENDING", label: "ค้างส่ง" }, { value: "DELIVERED", label: "สำเร็จ / คืนคลัง" }]} className="mt-1 !h-9 !rounded-md" />
           </label>
-          <DatePicker
-            label="วันที่จัดส่ง ตั้งแต่"
-            value={dateFrom}
-            onChange={setDateFrom}
-            format="DD/MM/YYYY"
-            slotProps={{ textField: { size: "small", fullWidth: true } }}
-          />
-          <DatePicker
-            label="ถึงวันที่"
-            value={dateTo}
-            onChange={setDateTo}
-            format="DD/MM/YYYY"
-            slotProps={{ textField: { size: "small", fullWidth: true } }}
-          />
+          <div className="text-xs font-medium text-slate-600">
+            <div className="flex justify-between"><span>วันที่จัดส่ง ตั้งแต่</span>{dateFrom && <button type="button" onClick={() => setDateFrom("")} className="text-slate-500 hover:text-slate-700">ล้าง</button>}</div>
+            <div className="mt-1 [&_.MuiOutlinedInput-root]:!rounded-md [&_fieldset]:!rounded-md">
+              <DatePicker variant="compact" value={dateFrom} onChange={setDateFrom} placeholder="วันที่จัดส่ง ตั้งแต่" />
+            </div>
+          </div>
+          <div className="text-xs font-medium text-slate-600">
+            <div className="flex justify-between"><span>ถึงวันที่</span>{dateTo && <button type="button" onClick={() => setDateTo("")} className="text-slate-500 hover:text-slate-700">ล้าง</button>}</div>
+            <div className="mt-1 [&_.MuiOutlinedInput-root]:!rounded-md [&_fieldset]:!rounded-md">
+              <DatePicker variant="compact" value={dateTo} onChange={setDateTo} placeholder="ถึงวันที่" />
+            </div>
+          </div>
           <div className="flex justify-end gap-2">
-            <button
-              type="button"
-              onClick={() => setRefreshKey((value) => value + 1)}
-              className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              <RefreshCw size={15} /> รีเฟรช
-            </button>
-            <button
-              type="button"
-              onClick={exportExcel}
-              className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-md bg-emerald-600 px-3 text-sm font-semibold text-white hover:bg-emerald-700"
-            >
-              <Download size={15} /> Export Excel
-            </button>
+            <RefreshButton onClick={() => setRefreshKey((value) => value + 1)} iconSize={15} className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-700 hover:bg-slate-50" />
+            <ExportExcelButton onClick={exportExcel} iconSize={15} className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-md border border-emerald-200 bg-emerald-50 px-3 text-sm font-semibold text-emerald-700 hover:bg-emerald-100" />
           </div>
         </div>
       </section>

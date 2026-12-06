@@ -1,3 +1,4 @@
+import Input from "../../components/tms/form/Input";
 import FormError from "../../components/tms/form/FormError";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import StatusModal from "../../components/tms/modal/StatusModal";
@@ -234,11 +235,11 @@ function RecipientDetailsInlinePanel({ recipient, onCreateDetail, onEditDetail, 
                       title="คลิกเพื่อเปลี่ยนสถานะ"
                     >
                       {detail.detail_is_deleted === "N" ? (
-                        <span className="px-2 py-1 text-xs rounded-full bg-green-100 text-green-600 font-medium hover:bg-green-200 cursor-pointer">
+                        <span className="px-2 py-1 text-xs rounded-full bg-green-100 text-green-600 font-medium hover:bg-green-200 cursor-pointer border border-green-200">
                           Active
                         </span>
                       ) : (
-                        <span className="px-2 py-1 text-xs rounded-full bg-red-100 text-red-500 font-medium hover:bg-red-200 cursor-pointer">
+                        <span className="px-2 py-1 text-xs rounded-full bg-red-100 text-red-500 font-medium hover:bg-red-200 cursor-pointer border border-red-200">
                           Inactive
                         </span>
                       )}
@@ -851,7 +852,7 @@ export default function ManageRecipients() {
 
           return (
             <div className="w-full h-full flex items-center">
-              <span className="px-2 py-1 text-xs rounded-full bg-blue-100 text-blue-600">{params.value || "-"}</span>
+              <span className="px-2 py-1 text-xs rounded-full bg-blue-50 text-blue-600 border border-blue-200">{params.value || "-"}</span>
             </div>
           );
         },
@@ -867,7 +868,7 @@ export default function ManageRecipients() {
 
           return (
             <div className="w-full h-full flex items-center justify-center">
-              <span className="px-2 py-1 text-xs rounded-full bg-slate-100 text-slate-600">
+              <span className="px-2 py-1 text-xs rounded-full bg-slate-100 text-slate-600 border border-slate-200">
                 {params.row.address_count || params.row.details?.length || 0} ที่อยู่
               </span>
             </div>
@@ -972,11 +973,11 @@ export default function ManageRecipients() {
               options={[{ value: "", label: "เลือกเจ้าของงาน" }, ...customers.map((customer: Customer) => ({ value: String(customer.id), label: `${customer.id} ${customer.code} - ${customer.name}` }))]}
             />
 
-          <input
+          <Input
             placeholder="ค้นหา Code / ชื่อผู้รับ / ที่อยู่ / เบอร์ / รหัสไปรษณีย์"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="input-modern w-full lg:w-[360px]"
+            className="lg:!w-[360px]"
             onKeyDown={(e) => {
               if (e.key === "Enter") {
                 const firstPage = {
@@ -1147,8 +1148,7 @@ export default function ManageRecipients() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div>
                       <RequiredLabel required>รหัสผู้รับ</RequiredLabel>
-                      <input
-                        className="input-modern w-full"
+                      <Input
                         placeholder="Recipient Code"
                         value={form.recipient_code}
                         onChange={(e) => handleChange("recipient_code", removeSpaces(e.target.value))}
@@ -1168,8 +1168,7 @@ export default function ManageRecipients() {
 
                   <div>
                     <RequiredLabel required>ชื่อผู้รับ</RequiredLabel>
-                    <input
-                      className="input-modern w-full"
+                    <Input
                       placeholder="Recipient Name"
                       value={form.recipient_name}
                       onChange={(e) => handleChange("recipient_name", e.target.value)}
@@ -1182,8 +1181,7 @@ export default function ManageRecipients() {
                 <>
                   <div>
                     <RequiredLabel required>ชื่อที่อยู่</RequiredLabel>
-                    <input
-                      className="input-modern w-full"
+                    <Input
                       placeholder="เช่น สำนักงานใหญ่ / สาขา"
                       value={form.recipient_detail_name}
                       onChange={(e) => handleChange("recipient_detail_name", e.target.value)}
@@ -1228,8 +1226,7 @@ export default function ManageRecipients() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div>
                       <RequiredLabel required>เบอร์โทร</RequiredLabel>
-                      <input
-                        className="input-modern w-full"
+                      <Input
                         placeholder="Tel"
                         value={form.tel1}
                         onChange={(e) => handleChange("tel1", e.target.value)}
@@ -1238,8 +1235,7 @@ export default function ManageRecipients() {
 
                     <div>
                       <RequiredLabel>Line ID</RequiredLabel>
-                      <input
-                        className="input-modern w-full"
+                      <Input
                         placeholder="Line ID"
                         value={form.line_id}
                         onChange={(e) => handleChange("line_id", e.target.value)}

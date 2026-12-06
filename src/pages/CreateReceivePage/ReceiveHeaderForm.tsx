@@ -1,6 +1,7 @@
 import dayjs from "dayjs";
 import { useEffect } from "react";
 import DatePicker from "../../components/tms/form/DatePicker";
+import Input from "../../components/tms/form/Input";
 import RequiredLabel from "../../components/tms/form/RequiredLabel";
 import SearchableSelect from "../../components/tms/form/SearchableSelect";
 import Select from "../../components/tms/form/Select";
@@ -9,11 +10,8 @@ import {
   checkboxInputClass,
   datePickerWrapClass,
   disabledButtonInputClass,
-  disabledInputClass,
   iconButtonClass,
-  inputClass,
   labelClass,
-  readOnlyInputClass,
 } from "./createReceiveConfig";
 import type { PaymentOption, ReceiveForm, ShipperROCodeOption, UpdateReceiveForm, WarehouseOption } from "../../types/receive";
 
@@ -76,7 +74,7 @@ export default function ReceiveHeaderForm({
         <div className="grid grid-cols-1 gap-2 xl:grid-cols-[88px_minmax(220px,1.05fr)_130px_170px_minmax(130px,0.6fr)_150px]">
           <div>
             <label className={`mb-1 block ${labelClass}`}>เลขที่บิล</label>
-            <input className={`${disabledInputClass} !rounded-md`} value={form.receive_code} disabled placeholder="Auto" />
+            <Input className={"!h-9 !rounded-md !text-[13px] bg-slate-100 text-slate-500"} value={form.receive_code} disabled placeholder="Auto" />
           </div>
 
           <div>
@@ -130,8 +128,8 @@ export default function ReceiveHeaderForm({
 
           <div>
             <label className={`mb-1 block ${labelClass}`}>Reference</label>
-            <input
-              className={`${inputClass} !rounded-md`}
+            <Input
+              className={"!h-9 !rounded-md !text-[13px]"}
               value={form.reference_no}
               onChange={(e) => updateForm("reference_no", e.target.value)}
               placeholder="Reference"
@@ -200,14 +198,14 @@ export default function ReceiveHeaderForm({
               <RequiredLabel required className={labelClass}>
                 ชื่อผู้ส่ง
               </RequiredLabel>
-              <input className={`${readOnlyInputClass} bg-white`} value={form.shipper_name || ""} readOnly />
+              <Input className={"!h-9 !rounded-md !text-[13px] truncate"} value={form.shipper_name || ""} readOnly />
             </div>
 
             <div className="grid grid-cols-[74px_1fr] items-center gap-1.5">
               <RequiredLabel required className={labelClass}>
                 ที่อยู่
               </RequiredLabel>
-              <input className={`${readOnlyInputClass} bg-white`} value={form.shipper_address} readOnly />
+              <Input className={"!h-9 !rounded-md !text-[13px] truncate"} value={form.shipper_address} readOnly />
             </div>
 
             <div className="grid grid-cols-12 gap-1.5">
@@ -215,35 +213,35 @@ export default function ReceiveHeaderForm({
                 <RequiredLabel required className={labelClass}>
                   ตำบล
                 </RequiredLabel>
-                <input className={`${readOnlyInputClass} bg-white`} value={form.shipper_subdistrict_name} readOnly />
+                <Input className={"!h-9 !rounded-md !text-[13px] truncate"} value={form.shipper_subdistrict_name} readOnly />
               </div>
 
               <div className="col-span-12 grid grid-cols-[58px_1fr] items-center gap-1.5 md:col-span-6">
                 <RequiredLabel required className={labelClass}>
                   อำเภอ
                 </RequiredLabel>
-                <input className={`${readOnlyInputClass} bg-white`} value={form.shipper_district_name} readOnly />
+                <Input className={"!h-9 !rounded-md !text-[13px] truncate"} value={form.shipper_district_name} readOnly />
               </div>
 
               <div className="col-span-12 grid grid-cols-[74px_1fr] items-center gap-1.5 md:col-span-5">
                 <RequiredLabel required className={labelClass}>
                   จังหวัด
                 </RequiredLabel>
-                <input className={`${readOnlyInputClass} bg-white`} value={form.shipper_province_name} readOnly />
+                <Input className={"!h-9 !rounded-md !text-[13px] truncate"} value={form.shipper_province_name} readOnly />
               </div>
 
               <div className="col-span-6 grid grid-cols-[46px_1fr] items-center gap-1.5 md:col-span-3">
                 <RequiredLabel required className={labelClass}>
                   รหัส
                 </RequiredLabel>
-                <input className={`${readOnlyInputClass} bg-white`} value={form.shipper_zip_code} readOnly />
+                <Input className={"!h-9 !rounded-md !text-[13px] truncate"} value={form.shipper_zip_code} readOnly />
               </div>
 
               <div className="col-span-6 grid grid-cols-[44px_1fr] items-center gap-1.5 md:col-span-4">
                 <RequiredLabel required className={labelClass}>
                   โทร
                 </RequiredLabel>
-                <input className={`${readOnlyInputClass} bg-white`} value={form.shipper_tel} readOnly />
+                <Input className={"!h-9 !rounded-md !text-[13px] truncate"} value={form.shipper_tel} readOnly />
               </div>
             </div>
           </div>
@@ -283,14 +281,14 @@ export default function ReceiveHeaderForm({
               <RequiredLabel required className={labelClass}>
                 ชื่อผู้รับ
               </RequiredLabel>
-              <input className={`${readOnlyInputClass} bg-white`} value={form.recipient_detail_name || ""} readOnly />
+              <Input className={"!h-9 !rounded-md !text-[13px] truncate"} value={form.recipient_detail_name || ""} readOnly />
             </div>
 
             <div className="grid grid-cols-[74px_1fr] items-center gap-1.5">
               <RequiredLabel required className={labelClass}>
                 ที่อยู่
               </RequiredLabel>
-              <input className={`${readOnlyInputClass} bg-white`} value={form.address} readOnly />
+              <Input className={"!h-9 !rounded-md !text-[13px] truncate"} value={form.address} readOnly />
             </div>
 
             <div className="grid grid-cols-12 gap-1.5">
@@ -298,35 +296,35 @@ export default function ReceiveHeaderForm({
                 <RequiredLabel required className={labelClass}>
                   ตำบล
                 </RequiredLabel>
-                <input className={`${readOnlyInputClass} bg-white`} value={form.subdistrict_name} readOnly />
+                <Input className={"!h-9 !rounded-md !text-[13px] truncate"} value={form.subdistrict_name} readOnly />
               </div>
 
               <div className="col-span-12 grid grid-cols-[58px_1fr] items-center gap-1.5 md:col-span-6">
                 <RequiredLabel required className={labelClass}>
                   อำเภอ
                 </RequiredLabel>
-                <input className={`${readOnlyInputClass} bg-white`} value={form.district_name} readOnly />
+                <Input className={"!h-9 !rounded-md !text-[13px] truncate"} value={form.district_name} readOnly />
               </div>
 
               <div className="col-span-12 grid grid-cols-[74px_1fr] items-center gap-1.5 md:col-span-5">
                 <RequiredLabel required className={labelClass}>
                   จังหวัด
                 </RequiredLabel>
-                <input className={`${readOnlyInputClass} bg-white`} value={form.province_name} readOnly />
+                <Input className={"!h-9 !rounded-md !text-[13px] truncate"} value={form.province_name} readOnly />
               </div>
 
               <div className="col-span-6 grid grid-cols-[46px_1fr] items-center gap-1.5 md:col-span-3">
                 <RequiredLabel required className={labelClass}>
                   รหัส
                 </RequiredLabel>
-                <input className={`${readOnlyInputClass} bg-white`} value={form.zip_code} readOnly />
+                <Input className={"!h-9 !rounded-md !text-[13px] truncate"} value={form.zip_code} readOnly />
               </div>
 
               <div className="col-span-6 grid grid-cols-[44px_1fr] items-center gap-1.5 md:col-span-4">
                 <RequiredLabel required className={labelClass}>
                   โทร
                 </RequiredLabel>
-                <input className={`${readOnlyInputClass} bg-white`} value={form.tel} readOnly />
+                <Input className={"!h-9 !rounded-md !text-[13px] truncate"} value={form.tel} readOnly />
               </div>
             </div>
           </div>
@@ -348,8 +346,8 @@ export default function ReceiveHeaderForm({
 
           <div className="grid grid-cols-[96px_minmax(0,1fr)] items-center gap-1.5">
             <label className={`${labelClass} whitespace-nowrap`}>เงื่อนไขการจัดส่ง</label>
-            <input
-              className={inputClass}
+            <Input
+              className={"!h-9 !rounded-md !text-[13px]"}
               value={form.remark}
               onChange={(e) => updateForm("remark", e.target.value)}
               placeholder="เงื่อนไขการจัดส่ง"
@@ -373,8 +371,8 @@ export default function ReceiveHeaderForm({
                 }
               />
 
-              <input
-                className={form.is_cod === "Y" ? inputClass : disabledInputClass}
+              <Input
+                className={`!h-9 !rounded-md !text-[13px] ${form.is_cod === "Y" ? "" : "bg-slate-100 text-slate-500"}`}
                 type="number"
                 step="0.01"
                 min="0"

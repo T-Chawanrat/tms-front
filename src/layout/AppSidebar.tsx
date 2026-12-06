@@ -49,7 +49,6 @@ const navItems: NavItem[] = [
     subItems: [
       { name: "สร้างบิล", path: "/create", icon: <File size={20} /> },
       { name: "นำเข้าบิล", path: "/import", icon: <File size={20} /> },
-      { name: "รถเข้ารับพัสดุ", path: "/pickup", icon: <File size={20} /> },
       { name: "รายการบิล", path: "/receive-report", icon: <File size={20} /> },
       { name: "พิมพ์สติกเกอร์", path: "/label-print", icon: <File size={20} /> },
       { name: "ปิดงานจัดส่ง", path: "/delivery-close", icon: <File size={20} /> },
@@ -62,7 +61,7 @@ const navItems: NavItem[] = [
     subItems: [
       { name: "ยิงรับเข้าคลัง", path: "/dc-receive", icon: <File size={20} /> },
       { name: "ใบรถขนย้าย", path: "/truck-create", icon: <File size={20} /> },
-      { name: "ใบรถกระจายสินค้า", path: "/delivery-truck-create", icon: <File size={20} /> },
+      { name: "ใบรถกระจาย", path: "/delivery-truck-create", icon: <File size={20} /> },
       { name: "ใบรถเข้ารับ", path: "/pickup-trucks", icon: <File size={20} /> },
     ],
   },
@@ -70,8 +69,9 @@ const navItems: NavItem[] = [
     icon: <ChartNoAxesCombined />,
     name: "รายงาน",
     subItems: [
-      { name: "สินค้าในคลัง", path: "/product-warehouse", icon: <File size={20} /> },
-      { name: "สินค้าบนรถ", path: "/product-truck", icon: <File size={20} /> },
+      { name: "พัสดุในคลัง", path: "/product-warehouse", icon: <File size={20} /> },
+      { name: "พัสดุบนรถ", path: "/product-truck", icon: <File size={20} /> },
+      { name: "รถเข้ารับพัสดุ", path: "/pickup", icon: <File size={20} /> },
       { name: "ตามเลขที่บิล", path: "/pending-report/receive", icon: <File size={20} /> },
       { name: "ตาม S/N", path: "/pending-report/sn", icon: <File size={20} /> },
       { name: "ตามใบรถกระจาย", path: "/pending-report/dt", icon: <File size={20} /> },
@@ -86,6 +86,7 @@ const navItems: NavItem[] = [
       { name: "ประวัติบนรถกระจาย", path: "/logs/delivery-trucks", icon: <File size={20} /> },
       { name: "ประวัติสินค้าในคลัง", path: "/logs/product-warehouses", icon: <File size={20} /> },
       { name: "ประวัติการสร้างบิล", path: "/logs/receive-create", icon: <File size={20} /> },
+      { name: "ประวัติงานเข้ารับ", path: "/logs/pickup", icon: <File size={20} /> },
       { name: "ประวัติการนำเข้าข้อมูล", path: "/logs/receive-imports", icon: <File size={20} /> },
     ],
   },

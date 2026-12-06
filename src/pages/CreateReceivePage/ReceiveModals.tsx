@@ -4,10 +4,10 @@ import axios from "axios";
 import TablePagination from "@mui/material/TablePagination";
 import { X } from "lucide-react";
 import AxiosInstance from "../../services/apiClient";
+import Input from "../../components/tms/form/Input";
 import Select from "../../components/tms/form/Select";
 import FormError from "../../components/tms/form/FormError";
 import { calculatePackageRate, isWeightFix, moneyValue, toNum } from "../../utils/packageRate";
-import { inputClass } from "./createReceiveConfig";
 import type {
   CustomerOption,
   GroupedPackageOption,
@@ -531,8 +531,8 @@ export default function ReceiveModals({
 
             <div className="mb-2 grid grid-cols-[54px_1fr] items-center gap-1">
               <label className="text-sm font-semibold text-slate-700 ml-2">ค้นหา</label>
-              <input
-                className={inputClass}
+              <Input
+                className={`!h-9 !rounded-md !text-[13px]`}
                 value={customerSearch}
                 onChange={(e) => {
                   setCustomerSearch(e.target.value);
@@ -620,8 +620,8 @@ export default function ReceiveModals({
 
             <div className="mb-2 grid grid-cols-[54px_1fr] items-center gap-1">
               <label className="text-sm font-semibold text-slate-700 ml-2">ค้นหา</label>
-              <input
-                className={inputClass}
+              <Input
+                className={`!h-9 !rounded-md !text-[13px]`}
                 value={shipperSearch}
                 onChange={(e) => {
                   setShipperSearch(e.target.value);
@@ -713,8 +713,8 @@ export default function ReceiveModals({
 
             <div className="mb-2 grid grid-cols-[54px_1fr] items-center gap-1">
               <label className="text-sm font-semibold text-slate-700 ml-2">ค้นหา</label>
-              <input
-                className={inputClass}
+              <Input
+                className={`!h-9 !rounded-md !text-[13px]`}
                 value={recipientSearch}
                 onChange={(e) => {
                   setRecipientSearch(e.target.value);
@@ -903,8 +903,8 @@ export default function ReceiveModals({
                 <div className="space-y-2">
                   <div className="grid grid-cols-[96px_1fr] items-center gap-2">
                     <label className="text-[11px] font-medium text-slate-700">ชื่อสินค้า</label>
-                    <input
-                      className={`${inputClass} cursor-pointer bg-white`}
+                    <Input
+                      className={`!h-9 !rounded-md !text-[13px] cursor-pointer bg-white`}
                       value={packageForm.package_code ? `${packageForm.package_code} - ${packageForm.package_name}` : packageForm.package_name}
                       readOnly
                       placeholder="ค้นหาสินค้า"
@@ -950,8 +950,8 @@ export default function ReceiveModals({
                 <div className="grid grid-cols-3 gap-2 md:grid-cols-6">
                   <div>
                     <label className="mb-1 block text-[10px] text-slate-500">กว้าง (ซม.)</label>
-                    <input
-                      className={`${inputClass} bg-white text-center`}
+                    <Input
+                      className={`!h-9 !rounded-md !text-[13px] bg-white text-center`}
                       type="number"
                       min="0"
                       value={packageForm.width}
@@ -963,8 +963,8 @@ export default function ReceiveModals({
 
                   <div>
                     <label className="mb-1 block text-[10px] text-slate-500">ยาว (ซม.)</label>
-                    <input
-                      className={`${inputClass} bg-white text-center`}
+                    <Input
+                      className={`!h-9 !rounded-md !text-[13px] bg-white text-center`}
                       type="number"
                       min="0"
                       value={packageForm.length}
@@ -976,8 +976,8 @@ export default function ReceiveModals({
 
                   <div>
                     <label className="mb-1 block text-[10px] text-slate-500">สูง (ซม.)</label>
-                    <input
-                      className={`${inputClass} bg-white text-center`}
+                    <Input
+                      className={`!h-9 !rounded-md !text-[13px] bg-white text-center`}
                       type="number"
                       min="0"
                       value={packageForm.height}
@@ -989,13 +989,13 @@ export default function ReceiveModals({
 
                   <div>
                     <label className="mb-1 block text-[10px] text-slate-500">Q (ลบ.ซม.)</label>
-                    <input className={`${inputClass} bg-white text-center`} value={packageForm.q} readOnly />
+                    <Input className={`!h-9 !rounded-md !text-[13px] bg-white text-center`} value={packageForm.q} readOnly />
                   </div>
 
                   <div>
                     <label className="mb-1 block text-[10px] text-slate-500">น้ำหนัก (ก.ก.)</label>
-                    <input
-                      className={`${inputClass} bg-white text-center`}
+                    <Input
+                      className={`!h-9 !rounded-md !text-[13px] bg-white text-center`}
                       type="number"
                       min="0"
                       max={selectedPackageLimits.maxWeight || undefined}
@@ -1008,7 +1008,7 @@ export default function ReceiveModals({
 
                   <div>
                     <label className="mb-1 block text-[10px] text-slate-500">ราคา</label>
-                    <input className={`${inputClass} bg-white text-right`} value={packageForm.unit_price} readOnly />
+                    <Input className={`!h-9 !rounded-md !text-[13px] bg-white text-right`} value={packageForm.unit_price} readOnly />
                   </div>
                 </div>
 
@@ -1023,8 +1023,8 @@ export default function ReceiveModals({
                 <div className="rounded-md border border-slate-200 bg-white p-2.5">
                   <div className="grid grid-cols-[96px_120px] items-center gap-2">
                     <label className="text-[11px] font-medium text-slate-700">จำนวนรายการ</label>
-                    <input
-                      className={inputClass}
+                    <Input
+                      className={`!h-9 !rounded-md !text-[13px]`}
                       type="number"
                       min={1}
                       step={1}
@@ -1054,9 +1054,9 @@ export default function ReceiveModals({
                     <label className="pt-1.5 text-[11px] font-medium text-slate-700">บาร์โค้ด</label>
 
                     <div>
-                      <input
+                      <Input
                         ref={scanBarcodeRef}
-                        className={`${inputClass} ${scanError ? "border-red-400 ring-1 ring-red-200" : ""}`}
+                        className={`!h-9 !rounded-md !text-[13px] ${scanError ? "!border-red-400 ring-1 ring-red-200" : ""}`}
                         value={scanBarcode}
                         autoFocus
                         placeholder="สแกนหรือกรอกบาร์โค้ด"
@@ -1130,8 +1130,8 @@ export default function ReceiveModals({
 
             <div className="mb-2 grid grid-cols-[54px_1fr] items-center gap-1">
               <label className="text-sm font-semibold text-slate-700">ค้นหา</label>
-              <input
-                className={inputClass}
+              <Input
+                className={`!h-9 !rounded-md !text-[13px]`}
                 value={packageSearch}
                 onChange={(e) => {
                   const value = e.target.value;

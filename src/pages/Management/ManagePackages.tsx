@@ -1,3 +1,4 @@
+import Input from "../../components/tms/form/Input";
 import FormError from "../../components/tms/form/FormError";
 import { useEffect, useMemo, useState } from "react";
 import StatusModal from "../../components/tms/modal/StatusModal";
@@ -506,9 +507,9 @@ export default function ManagePackages() {
         renderCell: (params: any) => (
           <button type="button" onClick={() => openStatusModal("PACKAGE", params.row)} className="inline-block" title="คลิกเพื่อเปลี่ยนสถานะ">
             {params.row.is_actived === "Y" ? (
-              <span className="px-2 py-1 text-xs rounded-full bg-green-100 text-green-600 font-medium hover:bg-green-200 cursor-pointer">Active</span>
+              <span className="px-2 py-1 text-xs rounded-full bg-green-100 text-green-600 font-medium hover:bg-green-200 cursor-pointer border border-green-200">Active</span>
             ) : (
-              <span className="px-2 py-1 text-xs rounded-full bg-red-100 text-red-500 font-medium hover:bg-red-200 cursor-pointer">Inactive</span>
+              <span className="px-2 py-1 text-xs rounded-full bg-red-100 text-red-500 font-medium hover:bg-red-200 cursor-pointer border border-red-200">Inactive</span>
             )}
           </button>
         ),
@@ -654,18 +655,18 @@ export default function ManagePackages() {
           value={customerId}
           onChange={setCustomerId}
           placeholder="เลือกเจ้าของงาน"
-          className="!w-full sm:!w-[32rem]"
+          className="lg:!w-[32rem] lg:shrink-0"
           options={[
             { value: "", label: "เลือกเจ้าของงาน" },
             ...customers.map((c) => ({ value: String(c.id), label: `${c.id} ${c.code ? `${c.code} - ` : ""}${c.name} (${c.type})` })),
           ]}
         />
 
-        <input
+        <Input
           placeholder="ค้นหา Package Code / Package Name"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="input-modern w-[320px]"
+          className="lg:!w-[360px]"
           onKeyDown={(e) => {
             if (e.key === "Enter") fetchData();
           }}
@@ -710,7 +711,7 @@ export default function ManagePackages() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div className="md:col-span-2">
                   <RequiredLabel>Customer</RequiredLabel>
-                  <div className="input-modern w-full bg-slate-100 text-slate-600 flex items-center">
+                  <div className="flex h-10 w-full items-center rounded-xl border border-slate-200 bg-slate-100 px-3 text-sm text-slate-600">
                     {editing ? (
                       <>
                         {editing.customer_name || "-"}
@@ -730,8 +731,7 @@ export default function ManagePackages() {
 
                 <div>
                   <RequiredLabel required>Package Code</RequiredLabel>
-                  <input
-                    className="input-modern w-full"
+                  <Input
                     placeholder="Package Code"
                     value={form.package_code}
                     onChange={(e) => handleChange("package_code", cleanCodeInput(e.target.value))}
@@ -740,8 +740,7 @@ export default function ManagePackages() {
 
                 <div>
                   <RequiredLabel required>Package Name</RequiredLabel>
-                  <input
-                    className="input-modern w-full"
+                  <Input
                     placeholder="Package Name"
                     value={form.package_name}
                     onChange={(e) => handleChange("package_name", e.target.value)}
@@ -836,8 +835,7 @@ export default function ManagePackages() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
                   <RequiredLabel>Detail Code</RequiredLabel>
-                  <input
-                    className="input-modern w-full"
+                  <Input
                     placeholder="Detail Code"
                     value={detailForm.package_detail_code}
                     onChange={(e) => handleDetailChange("package_detail_code", cleanCodeInput(e.target.value))}
@@ -846,8 +844,7 @@ export default function ManagePackages() {
 
                 <div>
                   <RequiredLabel>Detail Name</RequiredLabel>
-                  <input
-                    className="input-modern w-full"
+                  <Input
                     placeholder="Detail Name"
                     value={detailForm.package_detail_name}
                     onChange={(e) => handleDetailChange("package_detail_name", e.target.value)}
@@ -857,8 +854,7 @@ export default function ManagePackages() {
                 {selectedPackageType === "EXPRESS" && (
                   <div>
                     <RequiredLabel>Package Setting ID</RequiredLabel>
-                    <input
-                      className="input-modern w-full"
+                    <Input
                       placeholder="Package Setting ID"
                       value={detailForm.package_setting_id}
                       onChange={(e) => handleDetailChange("package_setting_id", cleanNumberInput(e.target.value))}
@@ -868,8 +864,7 @@ export default function ManagePackages() {
 
                 <div>
                   <RequiredLabel>Size Min</RequiredLabel>
-                  <input
-                    className="input-modern w-full"
+                  <Input
                     placeholder="Size Min"
                     value={detailForm.size_min}
                     onChange={(e) => handleDetailChange("size_min", cleanNumberInput(e.target.value))}
@@ -878,8 +873,7 @@ export default function ManagePackages() {
 
                 <div>
                   <RequiredLabel>Size Max</RequiredLabel>
-                  <input
-                    className="input-modern w-full"
+                  <Input
                     placeholder="Size Max"
                     value={detailForm.size_max}
                     onChange={(e) => handleDetailChange("size_max", cleanNumberInput(e.target.value))}
@@ -888,8 +882,7 @@ export default function ManagePackages() {
 
                 <div>
                   <RequiredLabel>Weight Min</RequiredLabel>
-                  <input
-                    className="input-modern w-full"
+                  <Input
                     placeholder="Weight Min"
                     value={detailForm.weight_min}
                     onChange={(e) => handleDetailChange("weight_min", cleanNumberInput(e.target.value))}
@@ -898,8 +891,7 @@ export default function ManagePackages() {
 
                 <div>
                   <RequiredLabel>Weight Max</RequiredLabel>
-                  <input
-                    className="input-modern w-full"
+                  <Input
                     placeholder="Weight Max"
                     value={detailForm.weight_max}
                     onChange={(e) => handleDetailChange("weight_max", cleanNumberInput(e.target.value))}
@@ -908,8 +900,7 @@ export default function ManagePackages() {
 
                 <div>
                   <RequiredLabel>Cost</RequiredLabel>
-                  <input
-                    className="input-modern w-full"
+                  <Input
                     placeholder="Cost"
                     value={detailForm.cost}
                     onChange={(e) => handleDetailChange("cost", cleanNumberInput(e.target.value))}
@@ -918,8 +909,7 @@ export default function ManagePackages() {
 
                 <div>
                   <RequiredLabel>Cost Difference Warehouse</RequiredLabel>
-                  <input
-                    className="input-modern w-full"
+                  <Input
                     placeholder="Cost Difference Warehouse"
                     value={detailForm.cost_difference_warehouse}
                     onChange={(e) => handleDetailChange("cost_difference_warehouse", cleanNumberInput(e.target.value))}

@@ -8,6 +8,8 @@ import { connectSocket } from "../../services/socket";
 import { formatThaiNumber, normalizeSerialText } from "../../utils/textSanitizer";
 import CustomerDropdown, { type Customer } from "../../components/tms/dropdown/CustomerDropdown";
 import ScanInput from "../../components/tms/scan/ScanInput";
+import ReceiveTable from "../../components/tms/table/ReceiveTable";
+import ReceiveSaveButton from "../../components/tms/button/ReceiveSaveButton";
 
 type WarehouseReceiveRow = {
   serial_no: string;
@@ -246,15 +248,9 @@ export default function WarehouseReceive({ embedded = false }: { embedded?: bool
         loading || saving ? "cursor-wait" : ""
       }`}
     >
-      <header className="mb-3 shrink-0">
-        <div className="min-w-0">
-          <h1 className="text-lg font-bold text-slate-900">รับสินค้าเข้าคลัง</h1>
-        </div>
-
-        <div className="hidden">
-          <p className="text-[10px] uppercase tracking-wider text-slate-400">ผู้ใช้งาน</p>
-          <p className="text-sm font-medium text-slate-700">{"-"}</p>
-        </div>
+      <header className="mb-3 flex shrink-0 items-end justify-between gap-4">
+        <h1 className="text-lg font-bold text-slate-900">รับสินค้าเข้าคลัง</h1>
+        <ReceiveSaveButton count={scannedRows.length} disabled={saving || loading || scannedRows.length === 0} onClick={() => setConfirmSaveOpen(true)} />
       </header>
 
       <section className="mb-3 shrink-0 rounded-lg border border-slate-200 bg-white px-3 py-2.5 shadow-sm">
@@ -275,16 +271,6 @@ export default function WarehouseReceive({ embedded = false }: { embedded?: bool
             </div>
           </div>
 
-          <div className="hidden flex-1 sm:block" />
-
-          <button
-            type="button"
-            onClick={() => setConfirmSaveOpen(true)}
-            disabled={saving || loading || scannedRows.length === 0}
-            className="inline-flex h-9 w-full items-center justify-center rounded-md bg-emerald-600 px-5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-300 sm:w-auto"
-          >
-            {saving ? "กำลังบันทึก..." : `บันทึก (${formatThaiNumber(scannedRows.length)})`}
-          </button>
         </div>
 
         <div className="mt-2.5 grid gap-x-4 gap-y-2 border-t border-slate-100 pt-2.5 lg:grid-cols-2">
@@ -318,111 +304,8 @@ export default function WarehouseReceive({ embedded = false }: { embedded?: bool
       {info && <div className="mb-3 shrink-0 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{info}</div>}
 
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 xl:grid-cols-2">
-        <section className="flex min-h-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-          <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-4 py-2.5">
-            <span className="text-sm font-semibold text-slate-700">รายการรอยิง</span>
-            <span className="rounded-full bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-600">
-              {formatThaiNumber(pendingRows.length)} รายการ
-            </span>
-          </div>
-
-          <div className="min-h-0 flex-1 overflow-auto">
-            <table className="w-full table-fixed border-collapse text-xs">
-              <thead className="sticky top-0 z-10 bg-slate-100 text-slate-600">
-                <tr>
-                  <th className="w-[45%] border-b border-slate-200 px-3 py-2 text-left">SN</th>
-                  <th className="w-[35%] border-b border-slate-200 px-3 py-2 text-left">เจ้าของงาน</th>
-                  <th className="w-[20%] border-b border-slate-200 px-3 py-2 text-right">คลังปลายทาง</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {loading ? (
-                  <tr>
-                    <td colSpan={3} className="px-3 py-10 text-center text-sm text-slate-500">
-                      กำลังโหลดรายการ...
-                    </td>
-                  </tr>
-                ) : pendingRows.length === 0 ? (
-                  <tr>
-                    <td colSpan={3} className="px-3 py-10 text-center text-sm text-slate-500">
-                      ไม่มีรายการรอยิง
-                    </td>
-                  </tr>
-                ) : (
-                  pendingRows.map((row, index) => (
-                    <tr
-                      key={`pending-${row.serial_no}-${index}`}
-                      className={index % 2 === 0 ? "bg-white hover:bg-blue-50/50" : "bg-slate-50/70 hover:bg-blue-50/50"}
-                    >
-                      <td title={row.serial_no} className="border-b border-slate-100 px-3 py-2 align-top">
-                        <span className="inline-block max-w-full break-all whitespace-normal rounded-lg border border-red-300 bg-red-50 px-2.5 py-1 font-mono text-sm font-semibold leading-5 text-red-600">
-                          {row.serial_no}
-                        </span>
-                      </td>
-                      <td title={row.customer_name || "-"} className="truncate border-b border-slate-100 px-3 py-2">
-                        {row.customer_name || "-"}
-                      </td>
-                      <td title={row.to_warehouse_name || "-"} className="truncate border-b border-slate-100 px-3 py-2 text-right">
-                        {row.to_warehouse_name || "-"}
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <section className="flex min-h-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-          <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-4 py-2.5">
-            <span className="text-sm font-semibold text-slate-700">รายการรอยืนยัน</span>
-            <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
-              {formatThaiNumber(scannedRows.length)} รายการ
-            </span>
-          </div>
-
-          <div className="min-h-0 flex-1 overflow-auto">
-            <table className="w-full table-fixed border-collapse text-xs">
-              <thead className="sticky top-0 z-10 bg-slate-100 text-slate-600">
-                <tr>
-                  <th className="w-[45%] border-b border-slate-200 px-3 py-2 text-left">SN</th>
-                  <th className="w-[35%] border-b border-slate-200 px-3 py-2 text-left">เจ้าของงาน</th>
-                  <th className="w-[20%] border-b border-slate-200 px-3 py-2 text-right">คลังปลายทาง</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {scannedRows.length === 0 ? (
-                  <tr>
-                    <td colSpan={3} className="px-3 py-10 text-center text-sm text-slate-500">
-                      ยังไม่มีรายการรอยืนยัน
-                    </td>
-                  </tr>
-                ) : (
-                  scannedRows.map((row, index) => (
-                    <tr
-                      key={`scanned-${row.serial_no}-${index}`}
-                      className={index % 2 === 0 ? "bg-white hover:bg-emerald-50/50" : "bg-slate-50/70 hover:bg-emerald-50/50"}
-                    >
-                      <td title={row.serial_no} className="border-b border-slate-100 px-3 py-2 align-top">
-                        <span className="inline-block max-w-full break-all whitespace-normal rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1 font-mono text-sm font-semibold leading-5 text-emerald-700">
-                          {row.serial_no}
-                        </span>
-                      </td>
-                      <td title={row.customer_name || "-"} className="truncate border-b border-slate-100 px-3 py-2">
-                        {row.customer_name || "-"}
-                      </td>
-                      <td title={row.to_warehouse_name || "-"} className="truncate border-b border-slate-100 px-3 py-2 text-right">
-                        {row.to_warehouse_name || "-"}
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </section>
+        <ReceiveTable rows={pendingRows} variant="warehouse" pending loading={loading} />
+        <ReceiveTable rows={scannedRows} variant="warehouse" pending={false} />
       </div>
 
       <ConfirmModal

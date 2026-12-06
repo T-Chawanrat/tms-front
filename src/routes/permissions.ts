@@ -26,6 +26,7 @@ const paths: Record<string, string> = {
   "/delivery-truck-create": "TRUCK_DELIVERY",
   "/pickup-trucks": "TRUCK_DELIVERY",
   "/pickup-trucks/:truckId": "TRUCK_DELIVERY",
+  "/pickup-trucks/:truckLoadId/print": "TRUCK_DELIVERY",
   "/delivery-truck-scan/:truckLoadId": "TRUCK_DELIVERY",
   "/delivery-truck-print/:truckLoadId": "TRUCK_DELIVERY",
   "/dc-receive": "DC_RECEIVE",
@@ -50,6 +51,7 @@ const paths: Record<string, string> = {
   "/logs/product-warehouses": "LOG_PRODUCT_WAREHOUSE",
   "/logs/receive-create": "LOG_RECEIVE_CREATE",
   "/logs/receive-imports": "LOG_RECEIVE_IMPORT",
+  "/logs/pickup": "LOG_RECEIVE_CREATE",
   "/map": "MAP",
 };
 

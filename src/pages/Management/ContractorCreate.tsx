@@ -1,3 +1,4 @@
+import Input from "../../components/tms/form/Input";
 import FormError from "../../components/tms/form/FormError";
 import Select from "../../components/tms/form/Select";
 import { useEffect, useState } from "react";
@@ -217,7 +218,7 @@ export default function ContractorCreate() {
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
           <div className="mb-4 flex items-center justify-between gap-3 border-b border-slate-100 pb-3">
             <h2 className="font-semibold text-slate-700">ข้อมูลบัญชีคนขับ</h2>
-            <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-600">
+            <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-600 border border-blue-200">
               {user?.warehouse_name || "ไม่พบชื่อคลัง"}
             </span>
           </div>
@@ -229,24 +230,21 @@ export default function ContractorCreate() {
             </div>
             <div>
               <RequiredLabel required>ชื่อ</RequiredLabel>
-              <input
-                className={inputClass}
+              <Input
                 value={form.first_name}
                 onChange={(event) => setValue("first_name", event.target.value)}
               />
             </div>
             <div>
               <RequiredLabel required>นามสกุล</RequiredLabel>
-              <input
-                className={inputClass}
+              <Input
                 value={form.last_name}
                 onChange={(event) => setValue("last_name", event.target.value)}
               />
             </div>
             <div>
               <RequiredLabel>เลขบัตรประชาชน</RequiredLabel>
-              <input
-                className={inputClass}
+              <Input
                 value={form.citizen_id}
                 maxLength={13}
                 onChange={(event) =>
@@ -259,8 +257,7 @@ export default function ContractorCreate() {
             </div>
             <div>
               <RequiredLabel required>เบอร์โทร (ใช้เป็น Password)</RequiredLabel>
-              <input
-                className={inputClass}
+              <Input
                 value={form.tel}
                 maxLength={10}
                 onChange={(event) =>
@@ -270,8 +267,7 @@ export default function ContractorCreate() {
             </div>
             <div>
               <RequiredLabel>Email</RequiredLabel>
-              <input
-                className={inputClass}
+              <Input
                 value={form.email}
                 onChange={(event) =>
                   setValue("email", cleanEmailInput(event.target.value))
@@ -280,8 +276,7 @@ export default function ContractorCreate() {
             </div>
             <div>
               <RequiredLabel required>เลขใบขับขี่</RequiredLabel>
-              <input
-                className={inputClass}
+              <Input
                 value={form.license_no}
                 maxLength={8}
                 onChange={(event) =>
@@ -292,6 +287,7 @@ export default function ContractorCreate() {
             <div>
               <RequiredLabel required>วันหมดอายุใบขับขี่</RequiredLabel>
               <DatePicker
+                variant="form"
                 value={form.license_expire}
                 onChange={(value) =>
                   setValue("license_expire", value)
@@ -328,7 +324,7 @@ export default function ContractorCreate() {
             <div>
               <RequiredLabel>ยี่ห้อรถ</RequiredLabel>
               <SearchableSelect value={form.brand_id} options={brandOptions} onChange={(value) => setValue("brand_id", value)} placeholder="เลือกยี่ห้อรถ" />
-              {form.brand_id === "__OTHER__" && <input className={`${inputClass} mt-2`} value={form.brand_other_name} onChange={(event) => setValue("brand_other_name", event.target.value)} placeholder="กรอกยี่ห้อรถ" />}
+              {form.brand_id === "__OTHER__" && <Input className="mt-2" value={form.brand_other_name} onChange={(event) => setValue("brand_other_name", event.target.value)} placeholder="กรอกยี่ห้อรถ" />}
               <select
                 className={`${inputClass} hidden`}
                 value={form.brand_id}
@@ -344,8 +340,7 @@ export default function ContractorCreate() {
             </div>
             <div>
               <RequiredLabel required>ทะเบียนรถ ไม่เกิน7ตัวอักษร</RequiredLabel>
-              <input
-                className={inputClass}
+              <Input
                 placeholder={truckPlateTypeIds.has(form.vehicle_type_id) ? "เช่น 71-4585" : "เช่น 1กก1234"}
                 value={form.license_plate}
                 maxLength={7}
@@ -377,27 +372,25 @@ export default function ContractorCreate() {
             </div>
             <div>
               <RequiredLabel>รุ่นรถ</RequiredLabel>
-              <input
-                className={inputClass}
+              <Input
                 value={form.model}
                 onChange={(event) => setValue("model", event.target.value)}
               />
             </div>
             <div>
               <RequiredLabel>สีรถ</RequiredLabel>
-              <input
-                className={inputClass}
+              <Input
                 value={form.color}
                 onChange={(event) => setValue("color", event.target.value)}
               />
             </div>
             <div>
               <RequiredLabel>น้ำหนักบรรทุกสูงสุด (kg)</RequiredLabel>
-              <input
+              <Input
                 type="number"
                 min="0"
                 step="0.01"
-                className={inputClass}
+                
                 value={form.max_load_kg}
                 onChange={(event) => setValue("max_load_kg", event.target.value)}
               />

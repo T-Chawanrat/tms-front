@@ -1,3 +1,4 @@
+import Input from "../../components/tms/form/Input";
 import FormError from "../../components/tms/form/FormError";
 import Select from "../../components/tms/form/Select";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type ReactNode } from "react";
@@ -652,9 +653,9 @@ export default function ManageShippers() {
         renderCell: (params) => (
           <button type="button" onClick={() => openStatusModal(params.row)} className="inline-block" title="คลิกเพื่อเปลี่ยนสถานะ">
             {params.row.is_deleted === "N" ? (
-              <span className="px-2 py-1 text-xs rounded-full bg-green-100 text-green-600 font-medium hover:bg-green-200 cursor-pointer">Active</span>
+              <span className="px-2 py-1 text-xs rounded-full bg-green-100 text-green-600 font-medium hover:bg-green-200 cursor-pointer border border-green-200">Active</span>
             ) : (
-              <span className="px-2 py-1 text-xs rounded-full bg-red-100 text-red-500 font-medium hover:bg-red-200 cursor-pointer">Inactive</span>
+              <span className="px-2 py-1 text-xs rounded-full bg-red-100 text-red-500 font-medium hover:bg-red-200 cursor-pointer border border-red-200">Inactive</span>
             )}
           </button>
         ),
@@ -827,13 +828,13 @@ export default function ManageShippers() {
       </div>
 
       <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 mb-2 flex gap-3 flex-wrap shrink-0">
-          <SearchableSelect value={customerId} onChange={setCustomerId} placeholder="เลือกเจ้าของงาน" className="!w-full sm:!w-[32rem]" options={[{ value: "", label: "เลือกเจ้าของงาน" }, ...customers.map((c) => ({ value: String(c.id), label: `${c.id} ${c.code} - ${c.name}` }))]} />
+          <SearchableSelect value={customerId} onChange={setCustomerId} placeholder="เลือกเจ้าของงาน" className="lg:!w-[32rem] lg:shrink-0" options={[{ value: "", label: "เลือกเจ้าของงาน" }, ...customers.map((c) => ({ value: String(c.id), label: `${c.id} ${c.code} - ${c.name}` }))]} />
 
-        <input
+        <Input
           placeholder="ค้นหา Code / ชื่อผู้ส่ง / เบอร์โทร"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="input-modern w-[260px]"
+          className="lg:!w-[360px]"
           onKeyDown={(e) => {
             if (e.key === "Enter") fetchData();
           }}
@@ -873,8 +874,7 @@ export default function ManageShippers() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
                   <RequiredLabel required>รหัสผู้ส่ง</RequiredLabel>
-                  <input
-                    className="input-modern w-full"
+                  <Input
                     placeholder="รหัสผู้ส่ง"
                     value={form.shipper_code}
                     onChange={(e) => handleChange("shipper_code", cleanCodeInput(e.target.value))}
@@ -889,8 +889,7 @@ export default function ManageShippers() {
 
               <div>
                 <RequiredLabel required>ชื่อผู้ส่ง</RequiredLabel>
-                <input
-                  className="input-modern w-full"
+                <Input
                   placeholder="ชื่อผู้ส่ง"
                   value={form.shipper_name}
                   onChange={(e) => handleChange("shipper_name", cleanNameInput(e.target.value))}
@@ -922,8 +921,7 @@ export default function ManageShippers() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
                   <RequiredLabel>เบอร์โทร</RequiredLabel>
-                  <input
-                    className="input-modern w-full"
+                  <Input
                     placeholder="เบอร์โทร"
                     value={form.tel}
                     onChange={(e) => handleChange("tel", cleanNumberInput(e.target.value))}
@@ -932,8 +930,7 @@ export default function ManageShippers() {
 
                 <div>
                   <RequiredLabel>Fax</RequiredLabel>
-                  <input
-                    className="input-modern w-full"
+                  <Input
                     placeholder="Fax"
                     value={form.fax}
                     onChange={(e) => handleChange("fax", cleanNumberInput(e.target.value))}
@@ -1003,8 +1000,7 @@ export default function ManageShippers() {
               <div className="flex flex-wrap items-end gap-2">
                 <div className="w-full sm:w-[180px] shrink-0">
                   <RequiredLabel required>RO Code</RequiredLabel>
-                  <input
-                    className="input-modern w-full h-9 text-sm bg-white"
+                  <Input
                     placeholder="รหัสเอกสารรับกลับ"
                     value={roCode}
                     onChange={(e) => setRoCode(cleanCodeInput(e.target.value))}
@@ -1013,8 +1009,7 @@ export default function ManageShippers() {
 
                 <div className="w-full sm:flex-1 sm:min-w-[220px]">
                   <RequiredLabel required>ชื่อ RO</RequiredLabel>
-                  <input
-                    className="input-modern w-full h-9 text-sm bg-white"
+                  <Input
                     placeholder="ชื่อเอกสารรับกลับ"
                     value={roName}
                     onChange={(e) => setRoName(e.target.value)}

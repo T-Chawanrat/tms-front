@@ -1,3 +1,4 @@
+import Input from "../../components/tms/form/Input";
 import FormError from "../../components/tms/form/FormError";
 import { useState, useEffect, useMemo } from "react";
 import StatusModal from "../../components/tms/modal/StatusModal";
@@ -478,7 +479,7 @@ export default function ManageUsers() {
         width: 170,
         minWidth: 140,
         renderCell: (params: any) => (
-          <span className="px-3 py-1 rounded-full bg-blue-50 text-blue-600 text-xs font-medium truncate">{params.value || "-"}</span>
+          <span className="px-3 py-1 rounded-full bg-blue-50 text-blue-600 text-xs font-medium truncate border border-blue-200">{params.value || "-"}</span>
         ),
       },
       {
@@ -531,8 +532,8 @@ export default function ManageUsers() {
                 });
                 setStatusModal(true);
               }}
-              className={`inline-flex items-center justify-center px-2 py-1 text-xs rounded-full font-medium transition ${
-                params.row.is_active ? "bg-green-100 text-green-600 hover:bg-green-200" : "bg-red-100 text-red-500 hover:bg-red-200"
+              className={`inline-flex items-center justify-center px-2 py-1 text-xs rounded-full border font-medium transition ${
+                params.row.is_active ? "border-green-200 bg-green-100 text-green-600 hover:bg-green-200" : "border-red-200 bg-red-100 text-red-500 hover:bg-red-200"
               }`}
             >
               {params.row.is_active ? "Active" : "Inactive"}
@@ -609,11 +610,11 @@ export default function ManageUsers() {
 
         {/* FILTER */}
         <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 mb-2 flex gap-3 flex-wrap shrink-0">
-          <input
+          <Input
             placeholder="ค้นหา Username / ชื่อ / รหัสพนักงาน / เบอร์โทร"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="input-modern w-[320px]"
+            className="!w-[320px] max-w-full"
             onKeyDown={(e) => {
               if (e.key === "Enter") fetchData();
             }}
@@ -668,8 +669,7 @@ export default function ManageUsers() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <RequiredLabel required>Username</RequiredLabel>
-                  <input
-                    className="input-modern w-full"
+                  <Input
                     placeholder="Username"
                     value={form.username}
                     onChange={(e) => handleChange("username", cleanCodeInput(e.target.value))}
@@ -683,8 +683,7 @@ export default function ManageUsers() {
 
                 <div>
                   <RequiredLabel required>รหัสพนักงาน</RequiredLabel>
-                  <input
-                    className="input-modern w-full"
+                  <Input
                     placeholder="รหัสพนักงาน"
                     value={form.employee_code}
                     onChange={(e) => handleChange("employee_code", cleanCodeInput(e.target.value))}
@@ -705,8 +704,7 @@ export default function ManageUsers() {
 
                 <div>
                   <RequiredLabel required>ชื่อ</RequiredLabel>
-                  <input
-                    className="input-modern w-full"
+                  <Input
                     placeholder="ชื่อ"
                     value={form.first_name}
                     onChange={(e) => handleChange("first_name", cleanNameInput(e.target.value))}
@@ -715,8 +713,7 @@ export default function ManageUsers() {
 
                 <div>
                   <RequiredLabel required>นามสกุล</RequiredLabel>
-                  <input
-                    className="input-modern w-full"
+                  <Input
                     placeholder="นามสกุล"
                     value={form.last_name}
                     onChange={(e) => handleChange("last_name", cleanNameInput(e.target.value))}
@@ -725,8 +722,7 @@ export default function ManageUsers() {
 
                 <div>
                   <RequiredLabel>เลขบัตรประชาชน</RequiredLabel>
-                  <input
-                    className="input-modern w-full"
+                  <Input
                     placeholder="เลขบัตรประชาชน"
                     value={form.citizen_id}
                     maxLength={13}
@@ -736,8 +732,7 @@ export default function ManageUsers() {
 
                 <div>
                   <RequiredLabel>Email</RequiredLabel>
-                  <input
-                    className="input-modern w-full"
+                  <Input
                     placeholder="Email"
                     value={form.email}
                     onChange={(e) => handleChange("email", cleanEmailInput(e.target.value))}
@@ -746,8 +741,7 @@ export default function ManageUsers() {
 
                 <div>
                   <RequiredLabel>เบอร์โทร</RequiredLabel>
-                  <input
-                    className="input-modern w-full"
+                  <Input
                     placeholder="เบอร์โทร"
                     value={form.tel}
                     maxLength={10}
@@ -784,8 +778,7 @@ export default function ManageUsers() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
                   <div>
                     <RequiredLabel required>เลขใบขับขี่</RequiredLabel>
-                    <input
-                      className="input-modern w-full"
+                    <Input
                       placeholder="เลขใบขับขี่"
                       value={form.license_no}
                       maxLength={8}
@@ -796,6 +789,7 @@ export default function ManageUsers() {
                   <div>
                     <RequiredLabel required>วันหมดอายุใบขับขี่</RequiredLabel>
                     <DatePicker
+                      variant="form"
                       value={form.license_expire}
                       onChange={(value) => handleChange("license_expire", value)}
                       placeholder="วันหมดอายุใบขับขี่"
@@ -840,8 +834,7 @@ export default function ManageUsers() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <RequiredLabel required>รหัสพนักงาน</RequiredLabel>
-                  <input
-                    className="input-modern w-full"
+                  <Input
                     placeholder="รหัสพนักงาน"
                     value={editForm.employee_code}
                     onChange={(e) => handleEditChange("employee_code", cleanCodeInput(e.target.value))}
@@ -862,8 +855,7 @@ export default function ManageUsers() {
 
                 <div>
                   <RequiredLabel required>ชื่อ</RequiredLabel>
-                  <input
-                    className="input-modern w-full"
+                  <Input
                     placeholder="ชื่อ"
                     value={editForm.first_name}
                     onChange={(e) => handleEditChange("first_name", cleanNameInput(e.target.value))}
@@ -872,8 +864,7 @@ export default function ManageUsers() {
 
                 <div>
                   <RequiredLabel required>นามสกุล</RequiredLabel>
-                  <input
-                    className="input-modern w-full"
+                  <Input
                     placeholder="นามสกุล"
                     value={editForm.last_name}
                     onChange={(e) => handleEditChange("last_name", cleanNameInput(e.target.value))}
@@ -882,8 +873,7 @@ export default function ManageUsers() {
 
                 <div>
                   <RequiredLabel>เลขบัตรประชาชน</RequiredLabel>
-                  <input
-                    className="input-modern w-full"
+                  <Input
                     placeholder="เลขบัตรประชาชน"
                     value={editForm.citizen_id}
                     maxLength={13}
@@ -893,8 +883,7 @@ export default function ManageUsers() {
 
                 <div>
                   <RequiredLabel>Email</RequiredLabel>
-                  <input
-                    className="input-modern w-full"
+                  <Input
                     placeholder="Email"
                     value={editForm.email}
                     onChange={(e) => handleEditChange("email", cleanEmailInput(e.target.value))}
@@ -903,8 +892,7 @@ export default function ManageUsers() {
 
                 <div>
                   <RequiredLabel>เบอร์โทร</RequiredLabel>
-                  <input
-                    className="input-modern w-full"
+                  <Input
                     placeholder="เบอร์โทร"
                     value={editForm.tel}
                     maxLength={10}
@@ -914,8 +902,7 @@ export default function ManageUsers() {
 
                 <div>
                   <RequiredLabel>เลขใบขับขี่</RequiredLabel>
-                  <input
-                    className="input-modern w-full"
+                  <Input
                     placeholder="เลขใบขับขี่"
                     value={editForm.license_no}
                     maxLength={8}
@@ -926,6 +913,7 @@ export default function ManageUsers() {
                 <div>
                   <RequiredLabel>วันหมดอายุใบขับขี่</RequiredLabel>
                   <DatePicker
+                    variant="form"
                     value={editForm.license_expire}
                     onChange={(value) => handleEditChange("license_expire", value)}
                     placeholder="วันหมดอายุใบขับขี่"

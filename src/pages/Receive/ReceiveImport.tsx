@@ -219,6 +219,7 @@ export default function ReceiveImport() {
   const blankShipperCodeRows = useMemo(() => findBlankShipperCodeRows(rows), [rows]);
 
   const invalidSubdistrictRows = useMemo(() => findInvalidSubdistrictRows(rows), [rows]);
+  const invalidPickupCount = rows.filter((row) => !["N", "CUSTOMER", "SHIPPER"].includes(row.PICKUP.trim().toUpperCase())).length;
 
   const duplicateSerialValueCount = useMemo(() => {
     return Object.values(duplicates).filter((count) => count > 1).length;
@@ -245,7 +246,7 @@ export default function ReceiveImport() {
   const hasBlankShipperCode = blankShipperCodeCount > 0;
   const hasInvalidSubdistrict = invalidSubdistrictCount > 0;
 
-  const hasValidationError = hasDuplicateSerial || hasInvalidPhone || hasBlankShipperCode || hasInvalidSubdistrict;
+  const hasValidationError = hasDuplicateSerial || hasInvalidPhone || hasBlankShipperCode || hasInvalidSubdistrict || invalidPickupCount > 0;
 
   const billCount = useMemo(() => {
     const set = new Set<string>();
@@ -394,7 +395,7 @@ export default function ReceiveImport() {
       return;
     }
 
-    if (hasDuplicateSerial || hasInvalidPhone || hasBlankShipperCode || hasInvalidSubdistrict) {
+    if (hasValidationError) {
       return;
     }
 
@@ -523,7 +524,7 @@ export default function ReceiveImport() {
             <div className="flex flex-wrap items-end gap-2">
               <div>
                 <label className="mb-1 block text-xs font-semibold text-slate-700">ไฟล์ Excel</label>
-                <label className="inline-flex h-8 cursor-pointer items-center rounded-md border border-blue-200 bg-blue-50 px-3 text-xs font-semibold text-blue-700 hover:bg-blue-100">
+                <label className="inline-flex h-9 cursor-pointer items-center rounded-md border border-blue-200 bg-blue-50 px-3 text-xs font-semibold text-blue-700 hover:bg-blue-100">
                   เลือกไฟล์
                   <input type="file" accept=".xlsx,.xls" onChange={handleFileChange} className="hidden" />
                 </label>
@@ -532,12 +533,12 @@ export default function ReceiveImport() {
               <a
                 href="/tamplates/import.xlsx"
                 download
-                className="inline-flex h-8 items-center rounded-md border border-emerald-200 bg-emerald-50 px-3 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
+                className="inline-flex h-9 items-center rounded-md border border-emerald-200 bg-emerald-50 px-3 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
               >
                 โหลด Template Excel
               </a>
 
-              <span className="h-8 max-w-[420px] truncate rounded-md border border-slate-200 bg-slate-50 px-2 py-2 text-xs text-slate-600">
+              <span className="flex h-9 max-w-[420px] items-center truncate rounded-md border border-slate-200 bg-slate-50 px-2 text-xs text-slate-600">
                 {fileName || "ยังไม่ได้เลือกไฟล์"}
               </span>
 
@@ -546,7 +547,7 @@ export default function ReceiveImport() {
                   type="button"
                   onClick={clearFile}
                   disabled={saving || loadingFile}
-                  className="h-8 rounded-md border border-slate-300 bg-white px-2 text-xs text-slate-600 hover:bg-slate-50"
+                  className="h-9 rounded-md border border-slate-300 bg-white px-2 text-xs text-slate-600 hover:bg-slate-50"
                 >
                   ล้างไฟล์
                 </button>
@@ -562,7 +563,7 @@ export default function ReceiveImport() {
               onClick={requestSave}
               disabled={Boolean(disabledReason) || hasValidationError}
               title={disabledReason}
-              className={`h-8 rounded-md px-4 text-xs font-semibold ${
+              className={`h-9 rounded-md px-4 text-xs font-semibold ${
                 Boolean(disabledReason) || hasValidationError
                   ? "cursor-not-allowed bg-slate-300 text-slate-500"
                   : "bg-emerald-600 text-white hover:bg-emerald-700"
@@ -575,6 +576,7 @@ export default function ReceiveImport() {
 
         {hasValidationError && (
           <div className="mt-2 flex flex-wrap items-center gap-2">
+            {invalidPickupCount > 0 && <span className="rounded-md border border-red-200 bg-red-50 px-2 py-1 text-xs font-semibold text-red-700">PICKUP ต้องเป็น N, CUSTOMER หรือ SHIPPER ({invalidPickupCount} แถว)</span>}
             {hasDuplicateSerial && (
               <span className="rounded-md border border-red-200 bg-red-50 px-2 py-1 text-xs font-semibold text-red-700">
                 SERIAL_NO ซ้ำ {duplicateSerialValueCount} ค่า / {duplicateSerialRowCount} แถว
@@ -696,8 +698,9 @@ export default function ReceiveImport() {
                   const isInvalidPhone = Boolean(invalidPhoneRows[index]);
                   const isBlankShipperCode = Boolean(blankShipperCodeRows[index]);
                   const isInvalidSubdistrict = Boolean(invalidSubdistrictRows[index]);
+                  const isInvalidPickup = !["N", "CUSTOMER", "SHIPPER"].includes(row.PICKUP.trim().toUpperCase());
 
-                  const isErrorRow = isDuplicateSerial || isInvalidPhone || isBlankShipperCode || isInvalidSubdistrict;
+                  const isErrorRow = isDuplicateSerial || isInvalidPhone || isBlankShipperCode || isInvalidSubdistrict || isInvalidPickup;
 
                   return (
                     <tr
@@ -735,6 +738,7 @@ export default function ReceiveImport() {
                           (isDuplicateSerial && isSerialColumn) ||
                           (isInvalidPhone && isTelColumn) ||
                           (isBlankShipperCode && isShipperCodeColumn) ||
+                          (isInvalidPickup && column === "PICKUP") ||
                           (isInvalidSubdistrict && isRecipientAddressColumn);
 
                         return (

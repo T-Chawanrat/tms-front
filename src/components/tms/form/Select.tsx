@@ -25,7 +25,7 @@ export default function Select({ value, options, onChange, placeholder = "เล
         aria-haspopup="listbox"
         aria-expanded={Boolean(anchor)}
         onClick={(event) => setAnchor(event.currentTarget)}
-        className={`flex h-11 w-full items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 text-left text-sm outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100 disabled:opacity-50 ${className}`}
+        className={`flex h-10 w-full items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 text-left text-sm outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100 disabled:opacity-50 ${className}`}
       >
         <span className={`min-w-0 truncate ${selected ? "text-slate-900" : "text-slate-400"}`}>{selected?.label || placeholder}</span>
         <ChevronDownIcon size={16} className={`shrink-0 text-slate-500 transition-transform ${anchor ? "rotate-180" : ""}`} />
@@ -47,7 +47,7 @@ export default function Select({ value, options, onChange, placeholder = "เล
               boxShadow: "0 10px 15px -3px rgb(15 23 42 / 0.1)",
             },
           },
-          list: { role: "listbox", sx: { py: 0.5 } },
+          list: { role: "listbox", className: "font-thai", sx: { py: 0.5 } },
         }}
       >
         {options.map((option) => (

@@ -1,7 +1,9 @@
+import Input from "../../components/tms/form/Input";
+import RefreshButton from "../../components/tms/button/RefreshButton";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import ConfirmModal from "../../components/tms/modal/ConfirmModal";
 
-import { FolderOpen, PackageCheck, Plus, Printer, RefreshCcw, X } from "lucide-react";
+import { FolderOpen, PackageCheck, Plus, Printer, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 import DataGrid from "../../components/tms/table/DataGrid";
@@ -433,7 +435,7 @@ export default function TruckLoadCreate() {
         headerAlign: "center",
         renderCell: (params) => (
           <div className="flex h-full w-full items-center justify-center">
-            <span className="inline-flex h-7 items-center justify-center rounded-full border border-slate-300 bg-white px-2.5 text-center text-xs font-semibold leading-none text-slate-700">
+            <span className="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-700">
               {truckTypeLabels[params.row.status || ""] || params.row.status || "-"}
             </span>
           </div>
@@ -579,7 +581,7 @@ export default function TruckLoadCreate() {
           <div>
             <label className="mb-1 block text-xs font-medium text-slate-600">ค้นหาเลขใบปิดบรรทุก</label>
 
-            <input
+            <Input
               type="text"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
@@ -589,20 +591,19 @@ export default function TruckLoadCreate() {
                 }
               }}
               placeholder="กรอกเลขใบปิดบรรทุก"
-              className="h-9 w-full rounded-md border border-slate-300 px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-            />
+                          />
           </div>
 
           <div>
             <label className="mb-1 block text-xs font-medium text-slate-600">วันที่เริ่มต้น</label>
 
-            <DatePicker value={dateFrom} onChange={setDateFrom} placeholder="เลือกวันที่เริ่มต้น" variant="compact" />
+            <DatePicker value={dateFrom} onChange={setDateFrom} placeholder="เลือกวันที่เริ่มต้น" variant="form" />
           </div>
 
           <div>
             <label className="mb-1 block text-xs font-medium text-slate-600">วันที่สิ้นสุด</label>
 
-            <DatePicker value={dateTo} onChange={setDateTo} placeholder="เลือกวันที่สิ้นสุด" variant="compact" />
+            <DatePicker value={dateTo} onChange={setDateTo} placeholder="เลือกวันที่สิ้นสุด" variant="form" />
           </div>
 
           <div>
@@ -615,7 +616,7 @@ export default function TruckLoadCreate() {
                 { value: "PENDING", label: "กำลังดำเนินการ" },
                 { value: "COMPLETED", label: "เสร็จสิ้น" },
               ]}
-              className="!h-9"
+              
             />
           </div>
 
@@ -629,14 +630,11 @@ export default function TruckLoadCreate() {
               ค้นหา
             </button>
 
-            <button
-              type="button"
+            <RefreshButton
               onClick={handleSearch}
               disabled={loading}
               className="h-9 rounded-md border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:bg-slate-100"
-            >
-              <span className="inline-flex items-center gap-1.5"><RefreshCcw size={14} />รีเฟรช</span>
-            </button>
+             iconSize={14} />
           </div>
         </div>
       </section>

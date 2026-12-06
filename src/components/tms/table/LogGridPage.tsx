@@ -1,13 +1,23 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { GridColDef } from "@mui/x-data-grid";
-import { RefreshCcw } from "lucide-react";
 
 import AxiosInstance from "../../../services/apiClient";
 import { formatThaiDateTime } from "../../../utils/dateTime";
+import { searchRows } from "../../../utils/searchRows";
+import { exportExcel } from "../../../utils/exportExcel";
 import DataGrid from "./DataGrid";
+import Input from "../form/Input";
+import ExportExcelButton from "../button/ExportExcelButton";
+import RefreshButton from "../button/RefreshButton";
 
 type LogColumn = { field: string; headerName: string; width?: number; date?: boolean; valueGetter?: (value: unknown, row: Record<string, unknown>) => string };
 type LogRow = Record<string, unknown> & { __logRowId: number; __rowNumber: number };
+
+const displayValue = (column: LogColumn, row: Record<string, unknown>) => {
+  const rawValue = row[column.field];
+  const value = column.valueGetter ? column.valueGetter(rawValue, row) : rawValue;
+  return column.date ? formatThaiDateTime(value as string | null) : value == null || value === "" ? "-" : String(value);
+};
 
 type LogGridPageProps = {
   title: string;
@@ -19,6 +29,7 @@ export default function LogGridPage({ title, endpoint, fields }: LogGridPageProp
   const [rows, setRows] = useState<LogRow[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [search, setSearch] = useState("");
 
   const loadLogs = useCallback(async () => {
     setLoading(true);
@@ -44,6 +55,23 @@ export default function LogGridPage({ title, endpoint, fields }: LogGridPageProp
     void loadLogs();
   }, [loadLogs]);
 
+  const filteredRows = useMemo(() => searchRows(rows, search, (row) => fields.map((field) => displayValue(field, row)))
+    .map((row, index) => ({ ...row, __rowNumber: index + 1 })), [rows, search, fields]);
+
+  const handleExport = () => {
+    try {
+      setError("");
+      exportExcel({
+        headers: ["#", ...fields.map((field) => field.headerName)],
+        rows: filteredRows.map((row) => [row.__rowNumber, ...fields.map((field) => displayValue(field, row))]),
+        fileName: `${title}.xlsx`,
+      });
+    } catch (exportError) {
+      console.error("export logs error:", exportError);
+      setError("ไม่สามารถส่งออก Excel ได้ กรุณาลองอีกครั้ง");
+    }
+  };
+
   const columns = useMemo<GridColDef[]>(
     () => [
       { field: "__rowNumber", headerName: "#", width: 75, align: "center", headerAlign: "center", sortable: false, filterable: false },
@@ -65,16 +93,13 @@ export default function LogGridPage({ title, endpoint, fields }: LogGridPageProp
 
   return (
     <div className="flex h-[calc(100vh-61px)] w-full flex-col overflow-hidden bg-slate-50 px-1 py-2 text-slate-800">
-      <div className="mb-2 flex shrink-0 items-center justify-between gap-3">
+      <div className="mb-2 flex shrink-0 flex-wrap items-center justify-between gap-3">
         <h1 className="text-base font-semibold text-slate-900">{title}</h1>
-        <button
-          type="button"
-          onClick={() => void loadLogs()}
-          disabled={loading}
-          className="inline-flex h-8 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
-        >
-          <RefreshCcw size={14} /> รีเฟรช
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+        <Input aria-label="ค้นหาข้อมูลในตาราง" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="ค้นหาข้อมูลในตาราง" className="!h-8 !w-[520px] max-w-full !rounded-md !text-xs" />
+        <ExportExcelButton onClick={handleExport} disabled={loading || filteredRows.length === 0} className="inline-flex h-8 items-center gap-1.5 rounded-md border border-emerald-200 bg-emerald-50 px-3 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 disabled:opacity-50" />
+        <RefreshButton onClick={() => void loadLogs()} loading={loading} className="inline-flex h-8 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50" />
+        </div>
       </div>
       {error && (
         <p role="alert" className="mb-2 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
@@ -83,7 +108,7 @@ export default function LogGridPage({ title, endpoint, fields }: LogGridPageProp
       )}
       <div className="min-h-0 flex-1">
         <DataGrid
-          rows={rows}
+          rows={filteredRows}
           columns={columns}
           loading={loading}
           getRowId={(row: LogRow) => row.__logRowId}

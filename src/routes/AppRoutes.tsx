@@ -19,6 +19,7 @@ const LogProductTruck = lazy(() => import("../pages/Logs/LogProductTruck"));
 const LogProductWarehouse = lazy(() => import("../pages/Logs/LogProductWarehouse"));
 const LogReceiveCreate = lazy(() => import("../pages/Logs/LogReceiveCreate"));
 const LogReceiveImport = lazy(() => import("../pages/Logs/LogReceiveImport"));
+const LogPickup = lazy(() => import("../pages/Logs/LogPickup"));
 const ManageAnnouncements = lazy(() => import("../pages/Management/ManageAnnouncements"));
 const ManageCustomers = lazy(() => import("../pages/Management/ManageCustomer"));
 const ManageHolidays = lazy(() => import("../pages/Management/ManageHolidays"));
@@ -53,6 +54,7 @@ const TruckDeliveryPrint = lazy(() => import("../pages/Truck/TruckDeliveryPrint"
 const TruckDeliveryScan = lazy(() => import("../pages/Truck/TruckDeliveryScan"));
 const TruckPickup = lazy(() => import("../pages/Truck/TruckPickup"));
 const TruckPickupScan = lazy(() => import("../pages/Truck/TruckPickupScan"));
+const TruckPickupPrint = lazy(() => import("../pages/Truck/TruckPickupPrint"));
 const TruckLoadCreate = lazy(() => import("../pages/Truck/TruckloadCreate"));
 const TruckLoadPrint = lazy(() => import("../pages/Truck/TruckLoadPrint"));
 const TruckloadScan = lazy(() => import("../pages/Truck/TruckloadScan"));
@@ -78,6 +80,7 @@ export default function AppRoutes() {
           <Route path="/logs/product-warehouses" element={<LogProductWarehouse />} />
           <Route path="/logs/receive-create" element={<LogReceiveCreate />} />
           <Route path="/logs/receive-imports" element={<LogReceiveImport />} />
+          <Route path="/logs/pickup" element={<LogPickup />} />
           <Route path="/manage/announcements" element={<ManageAnnouncements />} />
           <Route path="/manage/customers" element={<ManageCustomers />} />
           <Route path="/manage/holidays" element={<ManageHolidays />} />
@@ -110,6 +113,7 @@ export default function AppRoutes() {
           <Route path="/delivery-truck-scan/:truckLoadId" element={<TruckDeliveryScan />} />
           <Route path="/pickup-trucks" element={<TruckPickup />} />
           <Route path="/pickup-trucks/:truckId" element={<TruckPickupScan />} />
+          <Route path="/pickup-trucks/:truckLoadId/print" element={<TruckPickupPrint />} />
           <Route path="/truck-create" element={<TruckLoadCreate />} />
           <Route path="/truck-print/:truckLoadId" element={<TruckLoadPrint />} />
           <Route path="/truck-scan" element={<TruckloadScan />} />

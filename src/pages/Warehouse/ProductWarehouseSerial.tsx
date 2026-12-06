@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Download, PackageOpen, RefreshCcw, Search } from "lucide-react";
+import { PackageOpen, Search } from "lucide-react";
 import TablePagination from "@mui/material/TablePagination";
 import { Link } from "react-router-dom";
-import * as XLSX from "xlsx";
+import { exportExcelRecords } from "../../utils/exportExcel";
+import RefreshButton from "../../components/tms/button/RefreshButton";
+import ExportExcelButton from "../../components/tms/button/ExportExcelButton";
 
 import ResizableColumns from "../../components/tms/table/ResizableColumns";
 import AxiosInstance from "../../services/apiClient";
@@ -149,12 +151,8 @@ export default function ProductWarehouseSerial() {
 
       if (!exportRows.length) return;
 
-      const worksheet = XLSX.utils.json_to_sheet(exportRows);
-      const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, "Serial No ในคลัง");
-
       const dateText = new Date().toISOString().slice(0, 10).replace(/-/g, "");
-      XLSX.writeFile(workbook, `Serial_No_ในคลัง_${dateText}.xlsx`);
+      exportExcelRecords(exportRows, `Serial_No_ในคลัง_${dateText}.xlsx`, "Serial No ในคลัง");
     } catch (exportError) {
       setError(getErrorMessage(exportError));
     }
@@ -175,24 +173,8 @@ export default function ProductWarehouseSerial() {
           <div className="rounded-md border border-blue-100 bg-blue-50 px-3 py-1.5 text-xs text-blue-700">
             ทั้งหมด <span className="font-bold">{formatThaiNumber(totalItems)}</span> ชิ้น
           </div>
-          <button
-            type="button"
-            onClick={() => void exportExcel()}
-            disabled={loading || totalItems === 0}
-            className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-emerald-200 bg-emerald-50 px-3 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <Download size={13} />
-            Export Excel
-          </button>
-          <button
-            type="button"
-            onClick={() => void loadSerials()}
-            disabled={loading}
-            className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 shadow-sm hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            <RefreshCcw size={13} className={loading ? "animate-spin" : ""} />
-            รีเฟรช
-          </button>
+          <ExportExcelButton onClick={() => void exportExcel()} disabled={loading || totalItems === 0} iconSize={13} className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-emerald-200 bg-emerald-50 px-3 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-50" />
+          <RefreshButton onClick={() => void loadSerials()} loading={loading} iconSize={13} className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 shadow-sm hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60" />
         </div>
       </section>
 

@@ -195,6 +195,18 @@ export default function AppDataGrid({
               borderBottom: "1px solid #bbf7d0",
             },
 
+            "& .pickup-truck-closed-row": {
+              backgroundColor: "#fef9e7",
+            },
+
+            "& .pickup-truck-closed-row:hover": {
+              backgroundColor: "#fef3c7",
+            },
+
+            "& .pickup-truck-closed-row .MuiDataGrid-cell": {
+              borderBottom: "1px solid #fde68a",
+            },
+
             "& .MuiDataGrid-footerContainer": {
               borderTop: "1px solid #e2e8f0",
               backgroundColor: "#ffffff",

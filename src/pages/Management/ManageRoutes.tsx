@@ -1,3 +1,4 @@
+import Input from "../../components/tms/form/Input";
 import FormError from "../../components/tms/form/FormError";
 import Select from "../../components/tms/form/Select";
 import { useEffect, useMemo, useState } from "react";
@@ -281,7 +282,7 @@ export default function ManageRoutes() {
   const routeColumns = useMemo<GridColDef<RouteItem>[]>(
     () => [
       { field: "route_code", headerName: "รหัสสายรถ", width: 115 },
-      { field: "route_name", headerName: "ชื่อสายรถ", minWidth: 170, flex: 1 },
+      { field: "route_name", headerName: "ชื่อสายรถ", minWidth: 110, flex: 1 },
       { field: "warehouse_name", headerName: "คลัง", width: 185 },
       {
         field: "detail_count",
@@ -304,7 +305,7 @@ export default function ManageRoutes() {
               event.stopPropagation();
               setStatusTarget({ route_id: row.route_id, is_deleted: row.is_deleted });
             }}
-            className={`rounded-full px-2 py-1 text-xs font-medium ${row.is_deleted === "N" ? "bg-green-100 text-green-600 hover:bg-green-200" : "bg-red-100 text-red-500 hover:bg-red-200"}`}
+            className={`rounded-full border px-2 py-1 text-xs font-medium ${row.is_deleted === "N" ? "border-green-200 bg-green-100 text-green-600 hover:bg-green-200" : "border-red-200 bg-red-100 text-red-500 hover:bg-red-200"}`}
           >
             {row.is_deleted === "N" ? "Active" : "Inactive"}
           </button>
@@ -348,16 +349,16 @@ export default function ManageRoutes() {
         </div>
       </div> */}
 
-      <div className="grid min-h-0 flex-1 gap-5 xl:grid-cols-[minmax(0,1fr)_400px] xl:items-stretch">
+      <div className="grid min-h-0 flex-1 gap-5 xl:grid-cols-[minmax(0,1fr)_520px] xl:items-stretch">
         <div className="flex min-h-0 flex-col rounded-xl border border-slate-200 bg-white shadow-sm">
           <div className="flex shrink-0 flex-col gap-3 border-b border-slate-100 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="text-sm font-semibold text-slate-700">รายการสายรถ</div>
-            <div className="flex w-full gap-2 sm:w-auto">
-              <input
+            <div className="flex w-full min-w-0 gap-2 sm:w-auto sm:max-w-full">
+              <Input
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="ค้นหารหัสหรือชื่อสายรถ"
-                className="input-modern min-w-0 flex-1 sm:w-64 sm:flex-none"
+                className="min-w-0 flex-1 sm:!w-[400px] sm:max-w-full"
               />
               <button
                 type="button"
@@ -512,8 +513,7 @@ export default function ManageRoutes() {
               </div>
               <div className="sm:col-span-2">
                 <label className="mb-1.5 block text-sm font-medium text-slate-700">รหัสสายรถ</label>
-                <input
-                  className="input-modern w-full"
+                <Input
                   placeholder="เช่น BKK-01"
                   value={routeCode}
                   onChange={(event) => setRouteCode(event.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, ""))}
@@ -521,8 +521,7 @@ export default function ManageRoutes() {
               </div>
               <div className="sm:col-span-2">
                 <label className="mb-1.5 block text-sm font-medium text-slate-700">ชื่อสายรถ</label>
-                <input
-                  className="input-modern w-full"
+                <Input
                   placeholder="เช่น บางนา - สมุทรปราการ"
                   value={routeName}
                   onChange={(event) => setRouteName(event.target.value)}

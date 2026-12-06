@@ -1,5 +1,7 @@
+import Input from "../../components/tms/form/Input";
+import RefreshButton from "../../components/tms/button/RefreshButton";
 import { useEffect, useMemo, useState } from "react";
-import { Printer, QrCode, RefreshCcw, Search, X } from "lucide-react";
+import { Printer, QrCode, Search, X } from "lucide-react";
 import type { GridColDef, GridPaginationModel } from "@mui/x-data-grid";
 import { useNavigate } from "react-router-dom";
 import AxiosInstance from "../../services/apiClient";
@@ -355,22 +357,18 @@ export default function ReceiveReport() {
           <h1 className="text-base font-semibold text-slate-900">รายการบิล</h1>
         </div>
 
-        <button
-          type="button"
+        <RefreshButton
           onClick={handleRefresh}
           disabled={loading || summaryLoading}
           className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 shadow-sm hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          <RefreshCcw size={13} className={loading || summaryLoading ? "animate-spin" : ""} />
-          รีเฟรช
-        </button>
+         iconSize={13} loading={loading || summaryLoading} />
       </div>
 
       <div className="mb-3 shrink-0 rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
-        <div className="grid grid-cols-1 gap-2 lg:grid-cols-[160px_2fr_1.25fr_1.25fr_auto] lg:items-center">
-          <div className="h-9">
+        <div className="grid grid-cols-1 gap-2 lg:grid-cols-[160px_2fr_1.7fr_.8fr_auto] lg:items-center">
+          <div className="h-10">
             <DatePicker
-              variant="compact"
+              variant="form"
               value={filters.receive_date_from}
               onChange={(value) => updateFilter("receive_date_from", value)}
               placeholder="Receive Date"
@@ -395,12 +393,12 @@ export default function ReceiveReport() {
             showCode
           />
 
-          <div className="flex min-w-[132px] gap-2">
+          <div className="flex gap-2">
             <button
               type="button"
               onClick={handleSearch}
               disabled={loading}
-              className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-md bg-blue-600 px-3 text-xs font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-300"
+              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-blue-600 px-3 text-xs font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-300"
             >
               <Search size={13} />
               ค้นหา
@@ -617,12 +615,12 @@ type FilterInputProps = {
 
 function FilterInput({ value, onChange, placeholder }: FilterInputProps) {
   return (
-    <input
+    <Input
       type="text"
       value={value}
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
-      className="h-9 w-full rounded-md border border-slate-300 bg-white px-2.5 text-xs text-slate-700 outline-none placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+      className="!text-xs !px-2.5"
     />
   );
 }
@@ -645,7 +643,7 @@ function FilterDropdown({ value, options, onChange, placeholder = "ทั้ง�
         value: String(option.id),
         label: showCode && option.code ? `${option.code} - ${option.name}` : option.name,
       }))]}
-      className="[&>div]:h-9 [&_input]:text-xs"
+      className="[&_input]:text-xs"
     />
   );
 }

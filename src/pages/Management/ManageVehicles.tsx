@@ -1,3 +1,4 @@
+import Input from "../../components/tms/form/Input";
 import FormError from "../../components/tms/form/FormError";
 import Select from "../../components/tms/form/Select";
 import { useEffect, useMemo, useState } from "react";
@@ -100,18 +101,18 @@ export default function ManageVehicles() {
 
   const getStatusBadge = (status: string) => {
     if (status === "ACTIVE") {
-      return <span className="px-2 py-1 text-xs rounded-full bg-green-100 text-green-600 font-medium hover:bg-green-200 cursor-pointer">Active</span>;
+      return <span className="px-2 py-1 text-xs rounded-full bg-green-100 text-green-600 font-medium hover:bg-green-200 cursor-pointer border border-green-200">Active</span>;
     }
 
     if (status === "MAINTENANCE") {
       return (
-        <span className="px-2 py-1 text-xs rounded-full bg-yellow-100 text-yellow-600 font-medium hover:bg-yellow-200 cursor-pointer">
+        <span className="px-2 py-1 text-xs rounded-full bg-yellow-100 text-yellow-600 font-medium hover:bg-yellow-200 cursor-pointer border border-yellow-200">
           Maintenance
         </span>
       );
     }
 
-    return <span className="px-2 py-1 text-xs rounded-full bg-red-100 text-red-500 font-medium hover:bg-red-200 cursor-pointer">Inactive</span>;
+    return <span className="px-2 py-1 text-xs rounded-full bg-red-100 text-red-500 font-medium hover:bg-red-200 cursor-pointer border border-red-200">Inactive</span>;
   };
 
   const formatDateInput = (value: any) => {
@@ -554,11 +555,11 @@ export default function ManageVehicles() {
 
         {/* FILTER */}
         <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 mb-2 flex gap-3 flex-wrap shrink-0">
-          <input
+          <Input
             placeholder="ค้นหาทะเบียน / ยี่ห้อ / รุ่น / สี"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="input-modern w-[220px]"
+            className="!w-[220px] max-w-full"
             onKeyDown={(e) => {
               if (e.key === "Enter") fetchData();
             }}
@@ -649,8 +650,7 @@ export default function ManageVehicles() {
 
                     <div>
                       <RequiredLabel required>ทะเบียนรถ</RequiredLabel>
-                      <input
-                        className="input-modern w-full"
+                      <Input
                         placeholder={truckPlateTypeIds.has(form.vehicle_type_id) ? "เช่น 71-4585" : "เช่น 1กก1234"}
                         value={form.license_plate}
                         maxLength={7}
@@ -671,8 +671,7 @@ export default function ManageVehicles() {
 
                     <div>
                       <RequiredLabel>รุ่นรถ</RequiredLabel>
-                      <input
-                        className="input-modern w-full"
+                      <Input
                         placeholder="เช่น D-Max / Revo"
                         value={form.model}
                         onChange={(e) => handleChange("model", e.target.value)}
@@ -681,8 +680,7 @@ export default function ManageVehicles() {
 
                     <div>
                       <RequiredLabel>สีรถ</RequiredLabel>
-                      <input
-                        className="input-modern w-full"
+                      <Input
                         placeholder="เช่น ขาว / ดำ / เทา"
                         value={form.color}
                         onChange={(e) => handleChange("color", e.target.value)}
@@ -691,8 +689,7 @@ export default function ManageVehicles() {
 
                     <div>
                       <RequiredLabel>ปีรถ</RequiredLabel>
-                      <input
-                        className="input-modern w-full"
+                      <Input
                         placeholder="เช่น 2024"
                         value={form.vehicle_year}
                         maxLength={4}
@@ -717,8 +714,7 @@ export default function ManageVehicles() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                       <RequiredLabel required>น้ำหนักใช้งานจริง (kg)</RequiredLabel>
-                      <input
-                        className="input-modern w-full"
+                      <Input
                         placeholder="เช่น 1000"
                         value={form.capacity_kg}
                         onChange={(e) => handleChange("capacity_kg", cleanNumberInput(e.target.value))}
@@ -727,8 +723,7 @@ export default function ManageVehicles() {
 
                     <div>
                       <RequiredLabel>น้ำหนักสูงสุดตามเล่มรถ (kg)</RequiredLabel>
-                      <input
-                        className="input-modern w-full"
+                      <Input
                         placeholder="เช่น 1500"
                         value={form.max_load_kg}
                         onChange={(e) => handleChange("max_load_kg", cleanNumberInput(e.target.value))}
@@ -762,8 +757,7 @@ export default function ManageVehicles() {
                     {form.owner_type === "DRIVER" ? (
                       <div>
                         <RequiredLabel>ชื่อเจ้าของรถ / คนขับ</RequiredLabel>
-                        <input
-                          className="input-modern w-full"
+                        <Input
                           placeholder="ชื่อเจ้าของรถ / คนขับ"
                           value={form.owner_name}
                           onChange={(e) => handleChange("owner_name", cleanNameInput(e.target.value))}
@@ -773,6 +767,7 @@ export default function ManageVehicles() {
                       <div>
                         <RequiredLabel>วันที่ซื้อรถ</RequiredLabel>
                         <DatePicker
+                          variant="form"
                           value={form.purchase_date}
                           onChange={(value) => handleChange("purchase_date", value)}
                           placeholder="วันที่ซื้อรถ"
@@ -782,8 +777,7 @@ export default function ManageVehicles() {
 
                     <div>
                       <RequiredLabel>Fleet Card</RequiredLabel>
-                      <input
-                        className="input-modern w-full"
+                      <Input
                         placeholder="Fleet Card"
                         value={form.fleet_card_no}
                         onChange={(e) => handleChange("fleet_card_no", cleanCodeInput(e.target.value))}
@@ -792,8 +786,7 @@ export default function ManageVehicles() {
 
                     <div>
                       <RequiredLabel>เลขตัวถัง</RequiredLabel>
-                      <input
-                        className="input-modern w-full"
+                      <Input
                         placeholder="เลขตัวถัง"
                         value={form.chassis_no}
                         onChange={(e) => handleChange("chassis_no", cleanCodeInput(e.target.value))}
@@ -802,8 +795,7 @@ export default function ManageVehicles() {
 
                     <div>
                       <RequiredLabel>เลขเครื่องยนต์</RequiredLabel>
-                      <input
-                        className="input-modern w-full"
+                      <Input
                         placeholder="เลขเครื่องยนต์"
                         value={form.engine_no}
                         onChange={(e) => handleChange("engine_no", cleanCodeInput(e.target.value))}

@@ -69,14 +69,6 @@ export const money = (value: number) =>
   }).format(value || 0);
 
 export const labelClass = "text-[12px] font-medium text-slate-700";
-export const inputClass =
-  "input-modern h-9 min-h-9 w-full box-border rounded-md border border-slate-300 bg-white px-3 py-1 text-[13px] leading-normal text-slate-700 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100";
-export const selectClass =
-  "input-modern h-9 min-h-9 w-full box-border rounded-md border border-slate-300 bg-white px-3 py-1 text-[13px] leading-normal text-slate-700 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100";
-export const readOnlyInputClass =
-  "input-modern h-9 min-h-9 w-full box-border truncate rounded-md border border-slate-300 bg-white px-3 py-1 text-[13px] leading-normal text-slate-700 outline-none";
-export const disabledInputClass =
-  "input-modern h-9 min-h-9 w-full box-border rounded-md border border-slate-200 bg-slate-100 px-3 py-1 text-[13px] leading-normal text-slate-500 outline-none";
 export const buttonInputClass =
   "flex h-9 min-h-9 w-full items-center rounded-md border border-slate-300 bg-white px-3 text-left text-[13px] leading-normal text-slate-700 hover:bg-slate-50";
 export const disabledButtonInputClass =

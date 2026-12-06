@@ -1,3 +1,5 @@
+import Input from "../../components/tms/form/Input";
+import Textarea from "../../components/tms/form/Textarea";
 import { useEffect, useMemo, useState } from "react";
 import { CalendarDays, Megaphone, Pencil, Pin, PinOff, Plus, Search, Trash2, X } from "lucide-react";
 import ImageUpload, { type UploadedImage, type UploadedImages } from "../../components/tms/form/ImageUpload";
@@ -174,11 +176,11 @@ export default function ManageAnnouncements() {
           <div>
             <label className="relative block w-full md:w-[480px]">
               <Search size={17} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input
+              <Input
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="ค้นหาประกาศ"
-                className="w-full rounded-xl border border-slate-200 py-2.5 pl-9 pr-3 text-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
+                className="!pl-9"
               />
             </label>
           </div>
@@ -280,23 +282,23 @@ export default function ManageAnnouncements() {
                   <span className="text-sm font-semibold text-slate-700">
                     หัวข้อ <em className="not-italic text-rose-500">*</em>
                   </span>
-                  <input
+                  <Input
                     value={form.title}
                     onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))}
                     placeholder="เช่น แจ้งปรับเวลารับสินค้า"
-                    className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
+                    className="mt-2"
                   />
                 </label>
                 <label className="block md:col-span-2">
                   <span className="text-sm font-semibold text-slate-700">
                     รายละเอียด <em className="not-italic text-rose-500">*</em>
                   </span>
-                  <textarea
+                  <Textarea
                     value={form.content}
                     onChange={(event) => setForm((current) => ({ ...current, content: event.target.value }))}
                     rows={4}
                     placeholder="พิมพ์รายละเอียด"
-                    className="mt-2 w-full resize-none rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
+                    className="mt-2"
                   />
                 </label>
               </div>

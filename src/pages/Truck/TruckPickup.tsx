@@ -1,9 +1,11 @@
+import Input from "../../components/tms/form/Input";
+import RefreshButton from "../../components/tms/button/RefreshButton";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   FolderOpen,
-  // Eye,
-  RefreshCcw,
+  PackageCheck,
+  Printer,
   X,
 } from "lucide-react";
 import type { GridColDef } from "@mui/x-data-grid";
@@ -16,11 +18,13 @@ import { formatThaiDateTime } from "../../utils/dateTime";
 type PickupTruck = {
   truck_load_id: number;
   truck_code: string | null;
-  receive_code: string | null;
   create_date: string | null;
   close_datetime: string | null;
   driver_name: string | null;
   driver_type: string | null;
+  truck_status: string | null;
+  truck_status_th: string | null;
+  count_box: number | string | null;
   license_plate: string | null;
   license_plate_province: string | null;
   route_code: string | null;
@@ -32,8 +36,6 @@ type PickupTruck = {
 
 type Media = { file_path: string };
 const display = (value: string | null | undefined) => value || "-";
-const truckStatus = (truck: PickupTruck) =>
-  truck.is_completed === "Y" ? "รับลงคลังแล้ว" : truck.is_close === "Y" && truck.is_go === "Y" ? "ปิดบรรทุกแล้ว" : "รอปิดบรรทุก";
 
 export default function TruckPickup() {
   const navigate = useNavigate();
@@ -43,7 +45,7 @@ export default function TruckPickup() {
   const [search, setSearch] = useState("");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useState("กำลังดำเนินการ");
   const [selected, setSelected] = useState<PickupTruck | null>(null);
   const [media, setMedia] = useState<Media[]>([]);
   const [mediaLoading, setMediaLoading] = useState(false);
@@ -87,11 +89,14 @@ export default function TruckPickup() {
   const filtered = useMemo(() => {
     const keyword = search.trim().toLowerCase();
     return rows.filter((row) => {
-      const match = [row.truck_code, row.receive_code, row.driver_name, row.license_plate].some((value) =>
-        (value || "").toLowerCase().includes(keyword),
+      const match = [row.truck_code, row.driver_name, row.license_plate].some((value) =>
+        String(value ?? "").toLowerCase().includes(keyword),
       );
       const date = row.create_date ? row.create_date.slice(0, 10) : "";
-      return match && (!dateFrom || date >= dateFrom) && (!dateTo || (!!date && date <= dateTo)) && (!status || truckStatus(row) === status);
+      const matchStatus = !status
+        || (status === "กำลังดำเนินการ" && row.is_completed !== "Y")
+        || (status === "เสร็จสิ้น" && row.is_completed === "Y");
+      return match && (!dateFrom || date >= dateFrom) && (!dateTo || (!!date && date <= dateTo)) && matchStatus;
     });
   }, [rows, search, dateFrom, dateTo, status]);
   const columns = useMemo<GridColDef<PickupTruck>[]>(
@@ -119,12 +124,6 @@ export default function TruckPickup() {
         renderCell: ({ value }) => <div className="flex h-full items-center font-semibold text-blue-700">{display(value)}</div>,
       },
       {
-        field: "receive_code",
-        headerName: "เลขที่บิล",
-        width: 210,
-        renderCell: ({ value }) => <div className="flex h-full items-center">{display(value)}</div>,
-      },
-      {
         field: "route_name",
         headerName: "สายรถ",
         width: 190,
@@ -132,18 +131,20 @@ export default function TruckPickup() {
           <div className="flex h-full items-center truncate">{[row.route_code, row.route_name].filter(Boolean).join(" - ") || "-"}</div>
         ),
       },
-      // {
-      //   field: "is_close",
-      //   headerName: "สถานะ",
-      //   width: 150,
-      //   align: "center",
-      //   headerAlign: "center",
-      //   renderCell: ({ row }) => (
-      //     <div className="flex h-full w-full items-center justify-center">
-      //       <span className="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-700">{truckStatus(row)}</span>
-      //     </div>
-      //   ),
-      // },
+      {
+        field: "status",
+        headerName: "สถานะ",
+        width: 150,
+        align: "center",
+        headerAlign: "center",
+        renderCell: ({ row }) => (
+          <div className="flex h-full w-full items-center justify-center">
+            <span className="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-700">
+              {row.truck_status_th || row.truck_status || "-"}
+            </span>
+          </div>
+        ),
+      },
       {
         field: "driver_type",
         headerName: "ประเภทรถ",
@@ -183,6 +184,20 @@ export default function TruckPickup() {
               onClick={() => navigate(`/pickup-trucks/${row.truck_load_id}`)}
               className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-amber-200 bg-amber-50 text-amber-600 hover:bg-amber-100">
               <FolderOpen size={16} />
+            </button>
+            <button
+              type="button"
+              disabled
+              title={row.is_close === "Y" ? "ปิดบรรทุกแล้ว" : "ยังไม่ปิดบรรทุก"}
+              aria-label={row.is_close === "Y" ? "ปิดบรรทุกแล้ว" : "ยังไม่ปิดบรรทุก"}
+              className={`inline-flex h-8 w-8 cursor-not-allowed items-center justify-center rounded-lg border ${row.is_close === "Y" ? "border-slate-200 bg-slate-100 text-slate-400" : "border-emerald-200 bg-emerald-50 text-emerald-600"}`}
+            >
+              <PackageCheck size={16} />
+            </button>
+            <button type="button" title="พิมพ์ใบรถเข้ารับ" aria-label="พิมพ์ใบรถเข้ารับ"
+              onClick={() => navigate(`/pickup-trucks/${row.truck_load_id}/print`)} disabled={row.is_close !== "Y"}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 disabled:cursor-not-allowed disabled:text-slate-300">
+              <Printer size={16} />
             </button>
           </div>
         ),
@@ -226,32 +241,30 @@ export default function TruckPickup() {
         <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-2 lg:grid-cols-[1.2fr_.75fr_.75fr_.75fr_auto]">
           <div>
             <label className="mb-1 block text-xs font-medium text-slate-600">ค้นหาเลขที่ใบรถ</label>
-            <input
+            <Input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="ค้นหาเลขที่ใบรถ เลขบิล คนขับ หรือทะเบียนรถ"
-              className="h-9 w-full rounded-md border border-slate-300 px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-            />
+              placeholder="ค้นหาเลขที่ใบรถ คนขับ หรือทะเบียนรถ"
+                          />
           </div>
           <div>
             <label className="mb-1 block text-xs font-medium text-slate-600">วันที่เริ่มต้น</label>
-            <DatePicker variant="compact" value={dateFrom} onChange={setDateFrom} placeholder="เลือกวันที่เริ่มต้น" />
+            <DatePicker variant="form" value={dateFrom} onChange={setDateFrom} placeholder="เลือกวันที่เริ่มต้น" />
           </div>
           <div>
             <label className="mb-1 block text-xs font-medium text-slate-600">วันที่สิ้นสุด</label>
-            <DatePicker variant="compact" value={dateTo} onChange={setDateTo} placeholder="เลือกวันที่สิ้นสุด" />
+            <DatePicker variant="form" value={dateTo} onChange={setDateTo} placeholder="เลือกวันที่สิ้นสุด" />
           </div>
           <div>
             <label className="mb-1 block text-xs font-medium text-slate-600">สถานะใบรถ</label>
             <Select
-              className="!h-9"
+              
               value={status}
               onChange={setStatus}
               options={[
                 { value: "", label: "ทั้งหมด" },
-                { value: "รอปิดบรรทุก", label: "รอปิดบรรทุก" },
-                { value: "ปิดบรรทุกแล้ว", label: "ปิดบรรทุกแล้ว" },
-                { value: "รับลงคลังแล้ว", label: "รับลงคลังแล้ว" },
+                { value: "กำลังดำเนินการ", label: "กำลังดำเนินการ" },
+                { value: "เสร็จสิ้น", label: "เสร็จสิ้น" },
               ]}
             />
           </div>
@@ -264,17 +277,7 @@ export default function TruckPickup() {
             >
               ค้นหา
             </button>
-            <button
-              type="button"
-              onClick={() => void load()}
-              disabled={loading}
-              className="h-9 rounded-md border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
-            >
-              <span className="inline-flex items-center gap-1.5">
-                <RefreshCcw size={14} />
-                รีเฟรช
-              </span>
-            </button>
+            <RefreshButton onClick={() => void load()} disabled={loading} iconSize={14} className="h-9 rounded-md border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50" />
           </div>
         </div>
       </section>
@@ -289,6 +292,10 @@ export default function TruckPickup() {
             rows={filtered}
             columns={columns}
             getRowId={(row: PickupTruck) => row.truck_load_id}
+            getRowClassName={({ row }: { row: PickupTruck }) => {
+              if (row.is_close === "Y") return "pickup-truck-closed-row";
+              return Number(row.count_box || 0) <= 0 ? "truck-empty-row" : "";
+            }}
             loading={loading}
             framed={false}
             height="100%"
@@ -316,10 +323,6 @@ export default function TruckPickup() {
               <div>
                 <dt className="text-slate-500">เลขใบรถ</dt>
                 <dd>{display(selected.truck_code)}</dd>
-              </div>
-              <div>
-                <dt className="text-slate-500">เลขบิล</dt>
-                <dd>{display(selected.receive_code)}</dd>
               </div>
               <div>
                 <dt className="text-slate-500">คนขับ</dt>

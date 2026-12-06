@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Download, RefreshCcw, Search, Truck } from "lucide-react";
+import { Search, Truck } from "lucide-react";
 import TablePagination from "@mui/material/TablePagination";
-import * as XLSX from "xlsx";
+import { exportExcelRecords } from "../../utils/exportExcel";
+import RefreshButton from "../../components/tms/button/RefreshButton";
+import ExportExcelButton from "../../components/tms/button/ExportExcelButton";
 
 import AxiosInstance from "../../services/apiClient";
 import ResizableColumns from "../../components/tms/table/ResizableColumns";
@@ -12,6 +14,7 @@ type ProductTruckRow = {
   receive_code?: string | null;
   customer_id?: number | null;
   customer_name?: string | null;
+  pickup_name?: string | null;
   product_truck_id: number;
   serial_id: string;
   serial_no: string;
@@ -95,6 +98,7 @@ export default function ProductTruck() {
   const requestedSearch = searchTerm.length >= 3 ? searchTerm : "";
   const searchPending = requestedSearch !== debouncedSearch;
   const showRoute = truckScope === "DELIVERY";
+  const showPickup = truckScope === "PICKUP";
   const showTruckCode = truckScope === "INBOUND" || truckScope === "PICKUP";
   const showDestinationWarehouse = truckScope !== "DELIVERY" && truckScope !== "PICKUP";
   const tableHeaders = useMemo(
@@ -102,36 +106,63 @@ export default function ProductTruck() {
       "#",
       ...(showTruckCode ? ["ใบปิดบรรทุก"] : []),
       "เลขที่บิล",
-      "Serial No",
-      "เจ้าของงาน",
-      "ชื่อคนขับรถ",
+      "SN",
+      ...(!showPickup ? ["เจ้าของงาน"] : []),
+      ...(showPickup ? ["จุดรับสินค้า"] : []),
       "Username",
+      "ชื่อคนขับรถ",
       "ทะเบียนรถ",
       "ประเภทรถ",
       ...(showRoute ? ["สายรถ"] : []),
-      "คลังต้นทาง",
+      showPickup ? "รับมาเข้าคลัง" : "คลังต้นทาง",
       ...(showDestinationWarehouse ? ["คลังปลายทาง"] : []),
       "วันที่ขึ้นรถ",
     ],
-    [showDestinationWarehouse, showRoute, showTruckCode],
+    [showDestinationWarehouse, showRoute, showTruckCode, showPickup],
   );
   const tableDefaultWidths = useMemo(
     () =>
       Object.fromEntries(
-        [56, ...(showTruckCode ? [180] : []), 210, 250, 250, 190, 130, 250, 120, ...(showRoute ? [190] : []), 190, ...(showDestinationWarehouse ? [190] : []), 165].map(
-          (width, index) => [index, width],
-        ),
+        [
+          56,
+          ...(showTruckCode ? [180] : []),
+          210,
+          250,
+          ...(!showPickup ? [250] : []),
+          ...(showPickup ? [220] : []),
+          130,
+          190,
+          250,
+          120,
+          ...(showRoute ? [190] : []),
+          190,
+          ...(showDestinationWarehouse ? [190] : []),
+          165,
+        ].map((width, index) => [index, width]),
       ),
-    [showDestinationWarehouse, showRoute, showTruckCode],
+    [showDestinationWarehouse, showRoute, showTruckCode, showPickup],
   );
   const tableMinWidths = useMemo(
     () =>
       Object.fromEntries(
-        [56, ...(showTruckCode ? [150] : []), 150, 180, 160, 140, 100, 170, 100, ...(showRoute ? [150] : []), 150, ...(showDestinationWarehouse ? [150] : []), 140].map(
-          (width, index) => [index, width],
-        ),
+        [
+          56,
+          ...(showTruckCode ? [150] : []),
+          150,
+          180,
+          ...(!showPickup ? [160] : []),
+          ...(showPickup ? [150] : []),
+          100,
+          140,
+          170,
+          100,
+          ...(showRoute ? [150] : []),
+          150,
+          ...(showDestinationWarehouse ? [150] : []),
+          140,
+        ].map((width, index) => [index, width]),
       ),
-    [showDestinationWarehouse, showRoute, showTruckCode],
+    [showDestinationWarehouse, showRoute, showTruckCode, showPickup],
   );
 
   const loadProducts = useCallback(async () => {
@@ -185,28 +216,25 @@ export default function ProductTruck() {
         },
       });
       const exportRows = (response.data?.data || []).map((row) => ({
-        ...(showTruckCode ? { "ใบปิดบรรทุก": row.truck_code || "" } : {}),
+        ...(showTruckCode ? { ใบปิดบรรทุก: row.truck_code || "" } : {}),
         เลขที่บิล: row.receive_code || "",
-        "Serial No": row.serial_no,
-        เจ้าของงาน: row.customer_name || "",
-        ชื่อคนขับรถ: row.driver_name || "",
+        "SN": row.serial_no,
+        ...(!showPickup ? { เจ้าของงาน: row.customer_name || "" } : {}),
+        ...(showPickup ? { จุดรับสินค้า: row.pickup_name || "" } : {}),
         Username: row.driver_username || "",
+        ชื่อคนขับรถ: row.driver_name || "",
         ทะเบียนรถ: [row.vehicle_model ? `(${row.vehicle_model})` : "", row.license_plate, row.license_plate_province].filter(Boolean).join(" "),
         ประเภทรถ: getDriverTypeLabel(row.driver_type),
         ...(showRoute ? { สายรถ: [row.route_code, row.route_name].filter(Boolean).join(" - ") } : {}),
-        "DC ต้นทาง": row.warehouse_name || "",
+        ...(showPickup ? { รับมาเข้าคลัง: row.warehouse_name || "" } : { "DC ต้นทาง": row.warehouse_name || "" }),
         ...(showDestinationWarehouse ? { "DC ปลายทาง": row.to_warehouse_name || "" } : {}),
         วันที่ขึ้นรถ: formatThaiDateTime(row.created_date),
       }));
 
       if (!exportRows.length) return;
 
-      const worksheet = XLSX.utils.json_to_sheet(exportRows);
-      const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, "สินค้าบนรถ");
-
       const dateText = new Date().toISOString().slice(0, 10).replace(/-/g, "");
-      XLSX.writeFile(workbook, `สินค้าบนรถ_${dateText}.xlsx`);
+      exportExcelRecords(exportRows, `สินค้าบนรถ_${dateText}.xlsx`, "สินค้าบนรถ");
     } catch (exportError) {
       setError(getErrorMessage(exportError));
     }
@@ -227,24 +255,18 @@ export default function ProductTruck() {
           <div className="rounded-md border border-blue-100 bg-blue-50 px-3 py-1.5 text-xs text-blue-700">
             ทั้งหมด <span className="font-bold">{formatThaiNumber(totalItems)}</span> ชิ้น
           </div>
-          <button
-            type="button"
+          <ExportExcelButton
             onClick={() => void exportExcel()}
             disabled={loading || totalItems === 0}
+            iconSize={13}
             className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-emerald-200 bg-emerald-50 px-3 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <Download size={13} />
-            Export Excel
-          </button>
-          <button
-            type="button"
+          />
+          <RefreshButton
             onClick={() => void loadProducts()}
-            disabled={loading}
+            loading={loading}
+            iconSize={13}
             className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 shadow-sm hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            <RefreshCcw size={13} className={loading ? "animate-spin" : ""} />
-            รีเฟรช
-          </button>
+          />
         </div>
       </section>
 
@@ -270,10 +292,10 @@ export default function ProductTruck() {
             <input
               type="text"
               value={search}
-            onChange={(event) => {
-              setSearch(event.target.value);
-              setPage(0);
-            }}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setPage(0);
+              }}
               placeholder="ค้นหา Serial No, เลขใบรถ, ลูกค้า, สายรถ, คนขับ หรือทะเบียนรถ"
               className="h-9 w-full rounded-md border border-slate-300 bg-white pl-9 pr-3 text-xs outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
             />
@@ -297,36 +319,44 @@ export default function ProductTruck() {
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={(showTruckCode ? 1 : 0) + (showRoute ? 1 : 0) + (showDestinationWarehouse ? 11 : 10)} className="px-3 py-12 text-center text-sm text-slate-500">
+                  <td colSpan={tableHeaders.length} className="px-3 py-12 text-center text-sm text-slate-500">
                     กำลังโหลดข้อมูล...
                   </td>
                 </tr>
               ) : rows.length === 0 ? (
                 <tr>
-                  <td colSpan={(showTruckCode ? 1 : 0) + (showRoute ? 1 : 0) + (showDestinationWarehouse ? 11 : 10)} className="px-3 py-12 text-center text-sm text-slate-500">
+                  <td colSpan={tableHeaders.length} className="px-3 py-12 text-center text-sm text-slate-500">
                     ไม่พบสินค้าบนรถ
                   </td>
                 </tr>
               ) : (
                 rows.map((row, index) => (
                   <tr key={row.product_truck_id} className={index % 2 === 0 ? "bg-white hover:bg-blue-100" : "bg-slate-50 hover:bg-blue-100"}>
-                    <td className="border-b border-slate-100 px-3 py-2 text-center font-semibold text-slate-500">{formatThaiNumber(page * rowsPerPage + index + 1)}</td>
+                    <td className="border-b border-slate-100 px-3 py-2 text-center font-semibold text-slate-500">
+                      {formatThaiNumber(page * rowsPerPage + index + 1)}
+                    </td>
                     {showTruckCode && <td className="border-b border-slate-100 px-3 py-2 font-medium text-slate-700">{row.truck_code || "-"}</td>}
                     <td className="border-b border-slate-100 px-3 py-2 text-slate-700">{row.receive_code || ""}</td>
                     <td className="border-b border-slate-100 px-3 py-2 font-mono font-semibold text-blue-700">{row.serial_no || "-"}</td>
-                    <td className="truncate border-b border-slate-100 px-3 py-2 text-slate-700" title={row.customer_name || ""}>
-                      {row.customer_name || ""}
-                    </td>
+                    {!showPickup && <td className="truncate border-b border-slate-100 px-3 py-2 text-slate-700" title={row.customer_name || ""}>{row.customer_name || ""}</td>}
+                    {showPickup && (
+                      <td className="truncate border-b border-slate-100 px-3 py-2 text-slate-700" title={row.pickup_name || ""}>
+                        {row.pickup_name || "-"}
+                      </td>
+                    )}
+                    <td className="border-b border-slate-100 px-3 py-2 text-slate-700">{row.driver_username || ""}</td>
                     <td className="truncate border-b border-slate-100 px-3 py-2 text-slate-700" title={row.driver_name || ""}>
                       {row.driver_name || ""}
                     </td>
-                    <td className="border-b border-slate-100 px-3 py-2 text-slate-700">{row.driver_username || ""}</td>
                     <td className="truncate border-b border-slate-100 px-3 py-2 text-slate-700">
                       {[row.vehicle_model ? `(${row.vehicle_model})` : "", row.license_plate, row.license_plate_province].filter(Boolean).join(" ")}
                     </td>
                     <td className="border-b border-slate-100 px-3 py-2 text-slate-700">{getDriverTypeLabel(row.driver_type)}</td>
                     {showRoute && (
-                      <td className="truncate border-b border-slate-100 px-3 py-2 text-slate-700" title={[row.route_code, row.route_name].filter(Boolean).join(" - ")}>
+                      <td
+                        className="truncate border-b border-slate-100 px-3 py-2 text-slate-700"
+                        title={[row.route_code, row.route_name].filter(Boolean).join(" - ")}
+                      >
                         {[row.route_code, row.route_name].filter(Boolean).join(" - ")}
                       </td>
                     )}

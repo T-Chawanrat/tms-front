@@ -91,7 +91,7 @@ const SearchableSelect: React.FC<SearchableSelectProps> = ({
     <div ref={dropdownRef} className={`relative w-full ${className}`}>
       <div
         className={`flex w-full cursor-text items-center border bg-white text-sm text-slate-700 outline-none transition focus-within:border-blue-400 focus-within:ring-2 focus-within:ring-blue-100 ${
-          compact ? "h-9 rounded-md border-slate-300 px-2.5" : "h-11 rounded-lg border-slate-200 px-3"
+          compact ? "h-9 rounded-md border-slate-300 px-2.5" : "h-10 rounded-xl border-slate-200 px-3"
         } ${controlClassName}`}
         onClick={() => { if (!disabled) setIsDropdownOpen(true); }}
       >

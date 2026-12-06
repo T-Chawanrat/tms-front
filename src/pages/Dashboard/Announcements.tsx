@@ -30,6 +30,8 @@ const fuelLabels = [
 ];
 
 function FuelLabel({ product }: { product: string }) {
+  const newLabel = product.includes("พรีเมียม") || product.includes("E85") || product.includes("NGV");
+  if (newLabel) return <span className="flex min-h-[41px] w-[121px] items-center justify-center rounded-sm bg-slate-700 px-2 text-center text-xs font-bold text-white">{product}</span>;
   const label = fuelLabels.find(({ match }) => product.includes(match));
 
   if (!label) return <span className="font-medium text-slate-800">{product}</span>;
@@ -111,7 +113,7 @@ export default function Announcements() {
             <table className="min-w-[1260px] border-separate border-spacing-0 text-sm">
               <thead>
                 <tr>
-                  <th className="min-w-44 bg-sky-50 px-4 py-3 text-center font-bold text-blue-950">ปรับราคาเมื่อ</th>
+                  <th className="min-w-44 bg-sky-50 px-4 py-3 text-center font-bold text-blue-950">ข้อมูล ณ วันที่</th>
                   {oilPrices.map((oil) => (
                     <th key={oil.product} className="bg-white p-0">
                       <FuelLabel product={oil.product} />

@@ -1,3 +1,4 @@
+import Input from "../../components/tms/form/Input";
 import FormError from "../../components/tms/form/FormError";
 import Select from "../../components/tms/form/Select";
 // client/src/pages/ManageHolidays.tsx
@@ -349,9 +350,9 @@ export default function ManageHolidays() {
           <div className={centerCellClass}>
             <button type="button" onClick={() => openStatusModal(params.row)} className="inline-block" title="คลิกเพื่อเปลี่ยนสถานะ">
               {params.row.is_actived === "Y" ? (
-                <span className="rounded-full bg-green-100 px-2 py-1 text-xs font-medium text-green-600 hover:bg-green-200">Active</span>
+                <span className="rounded-full bg-green-100 px-2 py-1 text-xs font-medium text-green-600 hover:bg-green-200 border border-green-200">Active</span>
               ) : (
-                <span className="rounded-full bg-red-100 px-2 py-1 text-xs font-medium text-red-500 hover:bg-red-200">Inactive</span>
+                <span className="rounded-full bg-red-100 px-2 py-1 text-xs font-medium text-red-500 hover:bg-red-200 border border-red-200">Inactive</span>
               )}
             </button>
           </div>
@@ -426,21 +427,23 @@ export default function ManageHolidays() {
             <label className="mb-1 block text-xs font-semibold text-slate-600">
               วันที่ <span className="text-red-500">*</span>
             </label>
-            <DatePicker
-              value={form.holiday_date}
-              onChange={(value) => handleChange("holiday_date", value)}
-              placeholder="เลือกวันที่"
-              required
-              variant="compact"
-            />
+            <div className="[&_.MuiPickersInputBase-root]:!h-9 [&_.MuiPickersInputBase-root]:!min-h-9 [&_.MuiPickersInputBase-root]:!rounded-md [&_fieldset]:!rounded-md [&_.MuiPickersInputBase-root.Mui-focused]:!shadow-[0_0_0_2px_#dbeafe] [&_.MuiPickersInputBase-root.Mui-focused_fieldset]:!border-blue-400">
+              <DatePicker
+                value={form.holiday_date}
+                onChange={(value) => handleChange("holiday_date", value)}
+                placeholder="เลือกวันที่"
+                required
+                variant="compact"
+              />
+            </div>
           </div>
 
           <div>
             <label className="mb-1 block text-xs font-semibold text-slate-600">
               ชื่อวันหยุด <span className="text-red-500">*</span>
             </label>
-            <input
-              className="input-modern h-9 w-full"
+            <Input
+              className="!h-9 !rounded-md"
               placeholder="เช่น วันขึ้นปีใหม่"
               value={form.holiday_name}
               onChange={(e) => handleChange("holiday_name", e.target.value)}
@@ -449,8 +452,8 @@ export default function ManageHolidays() {
 
           <div>
             <label className="mb-1 block text-xs font-semibold text-slate-600">หมายเหตุ</label>
-            <input
-              className="input-modern h-9 w-full"
+            <Input
+              className="!h-9 !rounded-md"
               placeholder="เช่น วันหยุดประจำปี"
               value={form.remark}
               onChange={(e) => handleChange("remark", e.target.value)}
@@ -469,15 +472,15 @@ export default function ManageHolidays() {
       </form>
 
       <div className="mb-2 flex shrink-0 flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-        <input type="number" placeholder="ปี" value={year} onChange={(e) => setYear(e.target.value)} className="input-modern w-[130px]" />
+        <Input type="number" placeholder="ปี" value={year} onChange={(e) => setYear(e.target.value)} className="!w-[130px] max-w-full" />
 
         <Select value={String(month)} onChange={(next) => setMonth(next)} options={[...monthOptions.map((item) => ({ value: String(item.value), label: item.label }))]} className="!w-[140px] shrink-0" />
 
-        <input
+        <Input
           placeholder="ค้นหาชื่อวันหยุด"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="input-modern w-[280px]"
+          className="!w-[280px] max-w-full"
           onKeyDown={(e) => {
             if (e.key === "Enter") fetchData();
           }}

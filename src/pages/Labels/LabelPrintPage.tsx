@@ -1,7 +1,9 @@
+import Input from "../../components/tms/form/Input";
+import RefreshButton from "../../components/tms/button/RefreshButton";
 import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { createPortal } from "react-dom";
 
-import { ChevronDown, ChevronRight, Printer, RefreshCcw, Search } from "lucide-react";
+import { ChevronDown, ChevronRight, Printer, Search } from "lucide-react";
 import TablePagination from "@mui/material/TablePagination";
 import { useSearchParams } from "react-router-dom";
 
@@ -498,23 +500,19 @@ export default function LabelPrintPage() {
                 : `Print ${formatNumber(selectedItems.length)} Label`}
           </button>
 
-          <button
-            type="button"
+          <RefreshButton
             onClick={handleRefresh}
             disabled={receiveLoading || serialLoading || printing}
             className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 shadow-sm hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            <RefreshCcw size={13} className={receiveLoading || serialLoading ? "animate-spin" : ""} />
-            รีเฟรช
-          </button>
+           iconSize={13} loading={receiveLoading || serialLoading} />
         </div>
       </div>
 
       <div className="mb-2 shrink-0 rounded-lg border border-slate-200 bg-white p-2 shadow-sm">
-        <div className="grid grid-cols-1 gap-2 lg:grid-cols-[150px_2fr_1.25fr_1.25fr_auto] lg:items-center">
-          <div className="h-9">
+        <div className="grid grid-cols-1 gap-2 lg:grid-cols-[190px_1.4fr_1.25fr_.75fr_auto] lg:items-center">
+          <div className="h-10">
             <DatePicker
-              variant="compact"
+              variant="form"
               value={filters.receive_date}
               onChange={(value) => updateFilter("receive_date", value)}
               placeholder="Receive Date"
@@ -549,10 +547,11 @@ export default function LabelPrintPage() {
               type="button"
               onClick={handleSearch}
               disabled={receiveLoading}
-              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-blue-600 px-4 text-xs font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-300"
+              aria-label="ค้นหา"
+              title="ค้นหา"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-300"
             >
               <Search size={13} />
-              ค้นหา
             </button>
 
           </div>
@@ -1028,7 +1027,7 @@ function FilterInput({
   onEnter,
 }: FilterInputProps) {
   return (
-    <input
+    <Input
       type="text"
       value={value}
       disabled={disabled}
@@ -1039,7 +1038,7 @@ function FilterInput({
         }
       }}
       placeholder={placeholder}
-      className="h-9 w-full rounded-md border border-slate-300 bg-white px-2.5 text-xs text-slate-700 outline-none placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
+      className="!text-xs !px-2.5 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
     />
   );
 }
@@ -1078,7 +1077,7 @@ function FilterDropdown({
         value: String(option.id),
         label: showCode && option.code ? `${option.code} - ${option.name}` : option.name,
       }))]}
-      className="[&>div]:h-9 [&_input]:text-xs"
+      className="[&_input]:text-xs"
     />
   );
 }

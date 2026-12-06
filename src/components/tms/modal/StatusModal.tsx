@@ -16,9 +16,9 @@ export default function StatusModal({ open, current, loading = false, error, sho
   if (!open) return null;
 
   const options: { value: Status; label: string; color: string; selectedColor: string }[] = [
-    { value: "ACTIVE", label: "Active", color: "bg-green-100 text-green-600 hover:bg-green-200", selectedColor: "bg-green-50 text-green-300" },
-    ...(showMaintenance ? [{ value: "MAINTENANCE" as const, label: "Maintenance", color: "bg-yellow-100 text-yellow-600 hover:bg-yellow-200", selectedColor: "bg-yellow-50 text-yellow-300" }] : []),
-    { value: "INACTIVE", label: "Inactive", color: "bg-red-100 text-red-500 hover:bg-red-200", selectedColor: "bg-red-50 text-red-300" },
+    { value: "ACTIVE", label: "Active", color: "border-green-200 bg-green-100 text-green-600 hover:bg-green-200", selectedColor: "border-green-100 bg-green-50 text-green-300" },
+    ...(showMaintenance ? [{ value: "MAINTENANCE" as const, label: "Maintenance", color: "border-yellow-200 bg-yellow-100 text-yellow-600 hover:bg-yellow-200", selectedColor: "border-yellow-100 bg-yellow-50 text-yellow-300" }] : []),
+    { value: "INACTIVE", label: "Inactive", color: "border-red-200 bg-red-100 text-red-500 hover:bg-red-200", selectedColor: "border-red-100 bg-red-50 text-red-300" },
   ];
 
   return (
@@ -28,7 +28,7 @@ export default function StatusModal({ open, current, loading = false, error, sho
         <FormError message={error} className="mb-4" />
         <div className="flex flex-col gap-3">
           {options.map((option) => (
-            <button key={option.value} type="button" disabled={loading || current === option.value} onClick={() => onChange(option.value)} className={`rounded-lg px-4 py-2 ${current === option.value ? `cursor-not-allowed ${option.selectedColor}` : option.color} ${loading ? "opacity-60" : ""}`}>
+            <button key={option.value} type="button" disabled={loading || current === option.value} onClick={() => onChange(option.value)} className={`rounded-lg border px-4 py-2 ${current === option.value ? `cursor-not-allowed ${option.selectedColor}` : option.color} ${loading ? "opacity-60" : ""}`}>
               {option.label}
             </button>
           ))}

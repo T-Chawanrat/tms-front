@@ -6,8 +6,9 @@ import successSound from "../../../assets/sounds/success.mp3";
 import AxiosInstance from "../../services/apiClient";
 import { connectSocket } from "../../services/socket";
 import { formatThaiNumber, normalizeSerialText } from "../../utils/textSanitizer";
-import { formatThaiDateTime } from "../../utils/dateTime";
 import ScanInput from "../../components/tms/scan/ScanInput";
+import ReceiveTable from "../../components/tms/table/ReceiveTable";
+import ReceiveSaveButton from "../../components/tms/button/ReceiveSaveButton";
 
 type DcReceiveRow = {
   serial_id: string;
@@ -19,8 +20,6 @@ type DcReceiveRow = {
   license_plate: string | null;
   license_province: string | null;
 };
-
-const countTruckLoads = (rows: DcReceiveRow[]) => new Set(rows.map((row) => row.truck_load_id).filter(Boolean)).size;
 
 type DcReceiveResponse = {
   data?: DcReceiveRow[];
@@ -62,8 +61,7 @@ export default function DcReceive({ embedded = false }: { embedded?: boolean }) 
     try {
       setLoading(true);
       setError("");
-      const response = await AxiosInstance.get<DcReceiveResponse>("/dc-receives/serials", {
-      });
+      const response = await AxiosInstance.get<DcReceiveResponse>("/dc-receives/serials", {});
       const rows = Array.isArray(response.data?.data) ? response.data.data : [];
       const draftRows = Array.isArray(response.data?.draft) ? response.data.draft : [];
       const draftSerials = new Set(draftRows.map((row) => normalizeSerialText(row.serial_no)));
@@ -182,75 +180,13 @@ export default function DcReceive({ embedded = false }: { embedded?: boolean }) 
     }
   };
 
-  const renderTable = (rows: DcReceiveRow[], emptyText: string, color: "red" | "green") => (
-    <div className="min-h-0 flex-1 overflow-auto">
-      <table className="w-full min-w-[1050px] table-fixed border-collapse text-xs">
-        <thead className="sticky top-0 z-10 bg-slate-100 text-slate-600">
-          <tr>
-            <th className="w-[330px] whitespace-nowrap border-b border-slate-200 px-3 py-2 text-left">SERIAL NO</th>
-            <th className="w-[180px] whitespace-nowrap border-b border-slate-200 px-3 py-2 text-left">วันที่</th>
-            <th className="w-[200px] whitespace-nowrap border-b border-slate-200 px-3 py-2 text-left">เลขใบปิดบรรทุก</th>
-            <th className="w-[170px] whitespace-nowrap border-b border-slate-200 px-3 py-2 text-left">คนขับ</th>
-            <th className="w-[170px] whitespace-nowrap border-b border-slate-200 px-3 py-2 text-left">ทะเบียนรถ</th>
-          </tr>
-        </thead>
-        <tbody>
-          {!rows.length ? (
-            <tr>
-              <td colSpan={5} className="px-3 py-10 text-center text-sm text-slate-500">
-                {loading ? "กำลังโหลดรายการ..." : emptyText}
-              </td>
-            </tr>
-          ) : (
-            rows.map((row, index) => (
-              <tr
-                key={`${row.truck_load_id}-${row.serial_id}-${row.serial_no}`}
-                className={
-                  index % 2 === 0
-                    ? color === "red"
-                      ? "bg-white hover:bg-blue-50/50"
-                      : "bg-white hover:bg-emerald-50/50"
-                    : color === "red"
-                      ? "bg-slate-50/70 hover:bg-blue-50/50"
-                      : "bg-slate-50/70 hover:bg-emerald-50/50"
-                }
-              >
-                <td title={row.serial_no} className="whitespace-nowrap border-b border-slate-100 px-3 py-2 align-top">
-                  <span
-                    className={`inline-block whitespace-nowrap rounded-lg border px-2.5 py-1 font-mono text-sm font-semibold leading-5 ${color === "red" ? "border-red-300 bg-red-50 text-red-600" : "border-emerald-300 bg-emerald-50 text-emerald-700"}`}
-                  >
-                    {row.serial_no}
-                  </span>
-                </td>
-                <td className="whitespace-nowrap border-b border-slate-100 px-3 py-2">{formatThaiDateTime(row.movement_date)}</td>
-                <td className="whitespace-nowrap border-b border-slate-100 px-3 py-2">{row.truck_code || "-"}</td>
-                <td className="whitespace-nowrap border-b border-slate-100 px-3 py-2">{row.driver_name || "-"}</td>
-                <td className="whitespace-nowrap border-b border-slate-100 px-3 py-2">
-                  {[row.license_plate, row.license_province].filter(Boolean).join(" ") || "-"}
-                </td>
-              </tr>
-            ))
-          )}
-        </tbody>
-      </table>
-    </div>
-  );
-
   return (
     <div className={`flex ${embedded ? "h-full" : "h-[calc(100vh-61px)]"} flex-col overflow-hidden bg-slate-50 px-1 py-2 text-slate-800`}>
       <div className="mb-3 flex items-end justify-between gap-4">
         <div>
-          <h1 className="text-lg font-bold text-slate-900">รับสินค้าเข้าคลัง DC</h1>
-          <p className="text-xs text-slate-500">ยิง Serial No จากรถลงคลัง DC</p>
+          <h1 className="text-lg font-bold text-slate-900">รับสินค้าเข้าคลังจากรถขนย้าย</h1>
         </div>
-        <button
-          type="button"
-          onClick={() => setConfirmSaveOpen(true)}
-          disabled={saving || !scannedRows.length}
-          className="h-9 rounded-md bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-300"
-        >
-          บันทึก ({formatThaiNumber(scannedRows.length)})
-        </button>
+        <ReceiveSaveButton count={scannedRows.length} disabled={saving || !scannedRows.length} onClick={() => setConfirmSaveOpen(true)} />
       </div>
       <div className="mb-3 rounded-lg border border-slate-200 bg-white p-3 shadow-sm">
         <div className="grid gap-3 lg:grid-cols-2">
@@ -282,29 +218,17 @@ export default function DcReceive({ embedded = false }: { embedded?: boolean }) 
         <div className="mb-3 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{message}</div>
       )}
       <div className="grid min-h-0 flex-1 gap-3 xl:grid-cols-2">
-        <section className="flex min-h-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-          <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-4 py-2.5">
-            <span className="text-sm font-semibold text-slate-700">รายการรอยิง</span>
-            <span className="rounded-full bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-600">
-              {formatThaiNumber(pendingRows.length)} รายการ · {formatThaiNumber(countTruckLoads(pendingRows))} ใบปิดบรรทุก
-            </span>
-          </div>
-          {renderTable(pendingRows, "ไม่มีรายการรอยิง", "red")}
-        </section>
-        <section className="flex min-h-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-          <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-4 py-2.5">
-            <span className="text-sm font-semibold text-slate-700">รายการรอยืนยัน</span>
-            <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
-              {formatThaiNumber(scannedRows.length)} รายการ · {formatThaiNumber(countTruckLoads(scannedRows))} ใบปิดบรรทุก
-            </span>
-          </div>
-          {renderTable(scannedRows, "ยังไม่มีรายการรอยืนยัน", "green")}
-        </section>
+        <ReceiveTable rows={pendingRows} variant="truck" pending loading={loading && !pendingRows.length} />
+        <ReceiveTable rows={scannedRows} variant="truck" pending={false} loading={loading && !scannedRows.length} />
       </div>
       <ConfirmModal
         open={confirmSaveOpen}
         title="ยืนยันรับสินค้าเข้าคลัง DC"
-        description={<>ต้องการรับสินค้าเข้า DC <strong className="text-slate-800">{formatThaiNumber(scannedRows.length)} รายการ</strong> ใช่หรือไม่</>}
+        description={
+          <>
+            ต้องการรับสินค้าเข้า DC <strong className="text-slate-800">{formatThaiNumber(scannedRows.length)} รายการ</strong> ใช่หรือไม่
+          </>
+        }
         confirmLabel="ยืนยันบันทึก"
         loading={saving}
         success

@@ -1,8 +1,8 @@
+import RefreshButton from "../../components/tms/button/RefreshButton";
 import { useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
-import { RefreshCw } from "lucide-react";
 import AxiosInstance from "../../services/apiClient";
 import FormError from "../../components/tms/form/FormError";
 import { showErrorToast } from "../../utils/toast";
@@ -704,14 +704,10 @@ export default function CreateReceivePage() {
           </div>
 
           <div className="flex gap-2">
-            <button
-              type="button"
+            <RefreshButton
               onClick={handleRefresh}
               className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
-            >
-              <RefreshCw size={16} />
-              รีเฟรช
-            </button>
+             iconSize={16} clockwise />
 
             <button
               type="button"

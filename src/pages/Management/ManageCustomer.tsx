@@ -1,3 +1,5 @@
+import Input from "../../components/tms/form/Input";
+import Textarea from "../../components/tms/form/Textarea";
 import FormError from "../../components/tms/form/FormError";
 import Select from "../../components/tms/form/Select";
 import { useEffect, useMemo, useState } from "react";
@@ -357,7 +359,7 @@ export default function ManageCustomers() {
         width: 130,
         minWidth: 110,
         renderCell: (params: any) => (
-          <span className="px-2 py-1 rounded-full bg-blue-100 text-blue-600 text-xs font-medium">{params.value || "-"}</span>
+          <span className="px-2 py-1 rounded-full bg-blue-50 text-blue-600 text-xs font-medium border border-blue-200">{params.value || "-"}</span>
         ),
       },
       {
@@ -443,9 +445,9 @@ export default function ManageCustomers() {
         renderCell: (params: any) => (
           <button type="button" onClick={() => openStatusModal(params.row)} className="inline-block">
             {Number(params.row.is_active) === 1 ? (
-              <span className="px-2 py-1 text-xs rounded-full bg-green-100 text-green-600 font-medium hover:bg-green-200 cursor-pointer">Active</span>
+              <span className="px-2 py-1 text-xs rounded-full bg-green-100 text-green-600 font-medium hover:bg-green-200 cursor-pointer border border-green-200">Active</span>
             ) : (
-              <span className="px-2 py-1 text-xs rounded-full bg-red-100 text-red-500 font-medium hover:bg-red-200 cursor-pointer">Inactive</span>
+              <span className="px-2 py-1 text-xs rounded-full bg-red-100 text-red-500 font-medium hover:bg-red-200 cursor-pointer border border-red-200">Inactive</span>
             )}
           </button>
         ),
@@ -500,11 +502,11 @@ export default function ManageCustomers() {
 
       {/* FILTER CARD */}
       <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 mb-2 flex gap-3 flex-wrap shrink-0">
-        <input
+        <Input
           placeholder="ค้นหา Code / ชื่อ"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="input-modern w-[220px]"
+          className="!w-[480px] max-w-full"
           onKeyDown={(e) => {
             if (e.key === "Enter") fetchData();
           }}
@@ -537,8 +539,7 @@ export default function ManageCustomers() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
                   <RequiredLabel required>รหัสลูกค้า</RequiredLabel>
-                  <input
-                    className="input-modern w-full"
+                  <Input
                     placeholder="รหัสลูกค้า"
                     value={form.code}
                     onChange={(e) => handleChange("code", cleanCodeInput(e.target.value))}
@@ -547,8 +548,7 @@ export default function ManageCustomers() {
 
                 <div>
                   <RequiredLabel required>ชื่อลูกค้า</RequiredLabel>
-                  <input
-                    className="input-modern w-full"
+                  <Input
                     placeholder="ชื่อลูกค้า"
                     value={form.name}
                     onChange={(e) => handleChange("name", cleanNameInput(e.target.value))}
@@ -562,8 +562,7 @@ export default function ManageCustomers() {
 
                 <div>
                   <RequiredLabel>เลขประจำตัวผู้เสียภาษี</RequiredLabel>
-                  <input
-                    className="input-modern w-full"
+                  <Input
                     placeholder="เลขประจำตัวผู้เสียภาษี"
                     value={form.tax_id}
                     onChange={(e) => handleChange("tax_id", cleanNumberInput(e.target.value))}
@@ -572,8 +571,7 @@ export default function ManageCustomers() {
 
                 <div>
                   <RequiredLabel>เบอร์โทร</RequiredLabel>
-                  <input
-                    className="input-modern w-full"
+                  <Input
                     placeholder="เบอร์โทร"
                     value={form.tel}
                     onChange={(e) => handleChange("tel", cleanNumberInput(e.target.value))}
@@ -582,8 +580,7 @@ export default function ManageCustomers() {
 
                 <div>
                   <RequiredLabel>Line ID</RequiredLabel>
-                  <input
-                    className="input-modern w-full"
+                  <Input
                     placeholder="Line ID"
                     value={form.line}
                     onChange={(e) => handleChange("line", cleanCodeInput(e.target.value))}
@@ -592,8 +589,7 @@ export default function ManageCustomers() {
 
                 <div>
                   <RequiredLabel>Email</RequiredLabel>
-                  <input
-                    className="input-modern w-full"
+                  <Input
                     placeholder="Email"
                     value={form.email}
                     onChange={(e) => handleChange("email", cleanEmailInput(e.target.value))}
@@ -607,8 +603,7 @@ export default function ManageCustomers() {
 
                 <div>
                   <RequiredLabel>ชื่อผู้ติดต่อ</RequiredLabel>
-                  <input
-                    className="input-modern w-full"
+                  <Input
                     placeholder="ชื่อผู้ติดต่อ"
                     value={form.contact_name}
                     onChange={(e) => handleChange("contact_name", cleanNameInput(e.target.value))}
@@ -617,8 +612,7 @@ export default function ManageCustomers() {
 
                 <div>
                   <RequiredLabel>เบอร์โทรผู้ติดต่อ</RequiredLabel>
-                  <input
-                    className="input-modern w-full"
+                  <Input
                     placeholder="เบอร์โทรผู้ติดต่อ"
                     value={form.contact_tel}
                     onChange={(e) => handleChange("contact_tel", cleanNumberInput(e.target.value))}
@@ -628,8 +622,8 @@ export default function ManageCustomers() {
 
               <div>
                 <RequiredLabel>ที่อยู่</RequiredLabel>
-                <textarea
-                  className="input-modern w-full min-h-[90px]"
+                <Textarea
+                  className="min-h-[90px]"
                   placeholder="ที่อยู่"
                   value={form.address}
                   onChange={(e) => handleChange("address", e.target.value)}
@@ -666,8 +660,7 @@ export default function ManageCustomers() {
             <div className="space-y-3">
               <div>
                 <RequiredLabel required>Username</RequiredLabel>
-                <input
-                  className="input-modern w-full"
+                <Input
                   placeholder="Username"
                   value={userForm.username}
                   onChange={(e) => handleUserChange("username", cleanCodeInput(e.target.value))}
@@ -678,8 +671,7 @@ export default function ManageCustomers() {
 
               <div>
                 <RequiredLabel required>ชื่อ</RequiredLabel>
-                <input
-                  className="input-modern w-full"
+                <Input
                   placeholder="ชื่อ"
                   value={userForm.first_name}
                   onChange={(e) => handleUserChange("first_name", cleanNameInput(e.target.value))}
@@ -688,8 +680,7 @@ export default function ManageCustomers() {
 
               <div>
                 <RequiredLabel required>นามสกุล</RequiredLabel>
-                <input
-                  className="input-modern w-full"
+                <Input
                   placeholder="นามสกุล"
                   value={userForm.last_name}
                   onChange={(e) => handleUserChange("last_name", cleanNameInput(e.target.value))}
