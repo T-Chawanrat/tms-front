@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ChevronDown, ChevronRight, PackageOpen, Search } from "lucide-react";
+import { ChevronDown, ChevronRight, MoreVertical, PackageOpen, Search } from "lucide-react";
 import TablePagination from "@mui/material/TablePagination";
+import Menu from "@mui/material/Menu";
+import MenuItem from "@mui/material/MenuItem";
 import { exportExcelRecords } from "../../utils/exportExcel";
 import RefreshButton from "../../components/tms/button/RefreshButton";
 import ExportExcelButton from "../../components/tms/button/ExportExcelButton";
@@ -9,6 +11,7 @@ import { Link } from "react-router-dom";
 import AxiosInstance from "../../services/apiClient";
 import ResizableColumns from "../../components/tms/table/ResizableColumns";
 import { formatThaiNumber } from "../../utils/textSanitizer";
+import CreateReturnOrderDialog from "./CreateReturnOrderDialog";
 
 type ProductWarehouseSerialItem = {
   serial_no: string;
@@ -22,6 +25,7 @@ type ProductWarehouseRow = {
   package_names: string | null;
   customer_id: number | null;
   customer_name: string | null;
+  shipper_name: string | null;
   recipient_name: string | null;
   recipient_code: string | null;
   recipient_id: number | null;
@@ -57,7 +61,7 @@ type AxiosLikeError = {
   message?: string;
 };
 
-const TABLE_COLUMN_COUNT = 11;
+const TABLE_COLUMN_COUNT = 13;
 
 const getErrorMessage = (error: unknown) => {
   if (typeof error !== "object" || error === null) return "ไม่สามารถโหลดสินค้าในคลังได้";
@@ -92,19 +96,21 @@ export default function ProductWarehouse() {
   const [totalItems, setTotalItems] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [returnReceiveCode, setReturnReceiveCode] = useState<string | null>(null);
+  const [createdReturnCode, setCreatedReturnCode] = useState("");
   const searchTerm = search.trim();
   const requestedSearch = searchTerm.length >= 3 ? searchTerm : "";
   const searchPending = requestedSearch !== debouncedSearch;
   const tableHeaders = useMemo(
-    () => ["", "#", "วันที่ส่ง", "คลังปัจจุบัน", "คลังปลายทาง", "เลขที่บิล", "SN", "เจ้าของงาน", "ผู้รับ", "ผู้ยิงรับ", "สายรถ"],
+    () => ["", "", "#", "วันที่ส่ง", "คลังปัจจุบัน", "คลังปลายทาง", "เลขที่บิล", "SN", "เจ้าของงาน", "ผู้ส่ง", "ผู้รับ", "ผู้ยิงรับ", "สายรถ"],
     [],
   );
   const tableDefaultWidths = useMemo(
-    () => Object.fromEntries([42, 56, 120, 180, 180, 210, 80, 230, 240, 170, 400].map((width, index) => [index, width])),
+    () => Object.fromEntries([40, 40, 48, 120, 180, 180, 210, 80, 230, 240, 240, 170, 400].map((width, index) => [index, width])),
     [],
   );
   const tableMinWidths = useMemo(
-    () => Object.fromEntries([42, 56, 105, 140, 140, 160, 65, 170, 180, 140, 180].map((width, index) => [index, width])),
+    () => Object.fromEntries([40, 40, 48, 105, 140, 140, 160, 65, 170, 180, 180, 140, 180].map((width, index) => [index, width])),
     [],
   );
 
@@ -190,6 +196,7 @@ export default function ProductWarehouse() {
         "จำนวนชิ้น": Number(row.total_items || 0),
         "สินค้า": row.package_names || "",
         "เจ้าของงาน": row.customer_name || "",
+        "ผู้ส่ง": row.shipper_name || "",
         "ผู้รับ": row.recipient_name || "",
         "รหัสผู้รับ": row.recipient_code || "",
         "ผู้ยิงรับ": row.created_name || "",
@@ -259,15 +266,17 @@ export default function ProductWarehouse() {
       </section>
 
       {error && <div className="mb-2 shrink-0 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
+      {createdReturnCode && <div role="status" className="mb-2 shrink-0 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">สร้างบิล {createdReturnCode} สำเร็จ</div>}
 
       <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
         <div className="min-h-0 flex-1 overflow-auto">
-          <table className="w-full min-w-[1620px] table-fixed border-collapse text-left text-xs">
+          <table className="w-full min-w-[1620px] table-fixed border-separate border-spacing-0 text-left text-xs [&_thead_th:nth-child(-n+3)]:sticky [&_thead_th:nth-child(-n+3)]:z-20 [&_thead_th:nth-child(1)]:left-0 [&_thead_th:nth-child(2)]:left-[40px] [&_thead_th:nth-child(3)]:left-[80px]">
             <ResizableColumns
               headers={tableHeaders}
-              pageKey="product-warehouse"
+              pageKey="product-warehouse-with-shipper"
               defaultWidths={tableDefaultWidths}
               minWidths={tableMinWidths}
+              maxWidths={{ 0: 40, 1: 40, 2: 48 }}
               headerClassName="sticky top-0 z-0 bg-slate-100 text-[11px] font-semibold uppercase tracking-wide text-slate-600"
               headerCellClassName="relative sticky top-0 z-0 border-b border-slate-200 bg-slate-100 px-3 py-2 select-none"
             />
@@ -297,6 +306,7 @@ export default function ProductWarehouse() {
                       serialItems={serialItemsByReceiveCode[receiveCode] || []}
                       loadingSerialItems={loadingReceiveCode === receiveCode}
                       onToggle={() => void toggleReceive(receiveCode)}
+                      onCreateReturn={() => { setCreatedReturnCode(""); setReturnReceiveCode(row.receive_code); }}
                     />
                   );
                 })
@@ -331,6 +341,13 @@ export default function ProductWarehouse() {
           />
         </div>
       </section>
+      <CreateReturnOrderDialog receiveCode={returnReceiveCode} onClose={() => setReturnReceiveCode(null)} onCreated={(code) => {
+        setReturnReceiveCode(null);
+        setCreatedReturnCode(code);
+        setSerialItemsByReceiveCode({});
+        setActiveReceiveCode("");
+        void loadProducts();
+      }} />
     </div>
   );
 }
@@ -343,9 +360,11 @@ type WarehouseBillRowsProps = {
   serialItems: ProductWarehouseSerialItem[];
   loadingSerialItems: boolean;
   onToggle: () => void;
+  onCreateReturn: () => void;
 };
 
-function WarehouseBillRows({ row, rowNumber, striped, expanded, serialItems, loadingSerialItems, onToggle }: WarehouseBillRowsProps) {
+function WarehouseBillRows({ row, rowNumber, striped, expanded, serialItems, loadingSerialItems, onToggle, onCreateReturn }: WarehouseBillRowsProps) {
+  const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
 
   return (
     <>
@@ -353,10 +372,29 @@ function WarehouseBillRows({ row, rowNumber, striped, expanded, serialItems, loa
         onClick={onToggle}
         className={expanded ? "cursor-pointer bg-blue-50/90" : `cursor-pointer hover:bg-blue-100 ${striped ? "bg-slate-50" : "bg-white"}`}
       >
-        <td className="border-b border-slate-100 px-2 py-2 text-center text-slate-500">
+        <td className={`sticky left-0 z-10 border-b border-slate-100 px-1 py-2 text-center ${expanded ? "bg-blue-50" : striped ? "bg-slate-50" : "bg-white"}`}>
+          {row.receive_code?.startsWith("DO-") && (
+            <>
+              <button
+                type="button"
+                aria-label={`จัดการบิล ${row.receive_code}`}
+                aria-haspopup="menu"
+                aria-expanded={Boolean(menuAnchor)}
+                onClick={(event) => { event.stopPropagation(); setMenuAnchor(event.currentTarget); }}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-200 hover:text-slate-800"
+              >
+                <MoreVertical size={18} />
+              </button>
+              <Menu anchorEl={menuAnchor} open={Boolean(menuAnchor)} onClose={() => setMenuAnchor(null)} onClick={(event) => event.stopPropagation()}>
+                <MenuItem onClick={() => { setMenuAnchor(null); onCreateReturn(); }}>สร้างบิลส่งคืน (RO)</MenuItem>
+              </Menu>
+            </>
+          )}
+        </td>
+        <td className={`sticky left-[40px] z-10 border-b border-slate-100 px-2 py-2 text-center text-slate-500 ${expanded ? "bg-blue-50" : striped ? "bg-slate-50" : "bg-white"}`}>
           {expanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
         </td>
-        <td className="border-b border-slate-100 px-2 py-2 text-center font-semibold text-slate-500">{formatThaiNumber(rowNumber)}</td>
+        <td className={`sticky left-[80px] z-10 border-b border-slate-100 px-2 py-2 text-center font-semibold text-slate-500 ${expanded ? "bg-blue-50" : striped ? "bg-slate-50" : "bg-white"}`}>{formatThaiNumber(rowNumber)}</td>
         <td className="whitespace-nowrap border-b border-slate-100 px-3 py-2 text-slate-700">{formatDeliveryDate(row.delivery_date)}</td>
         <td className="truncate border-b border-slate-100 px-3 py-2 text-slate-700" title={row.now_warehouse_name || "-"}>{row.now_warehouse_name || "-"}</td>
         <td className="truncate border-b border-slate-100 px-3 py-2 text-slate-700" title={row.to_warehouse_name || "-"}>{row.to_warehouse_name || "-"}</td>
@@ -366,6 +404,7 @@ function WarehouseBillRows({ row, rowNumber, striped, expanded, serialItems, loa
         </td>
         <td className="border-b border-slate-100 px-3 py-2 text-right font-semibold text-slate-800">{formatThaiNumber(row.total_items)}</td>
         <td className="truncate border-b border-slate-100 px-3 py-2 text-slate-700" title={row.customer_name || "-"}>{row.customer_name || "-"}</td>
+        <td className="truncate border-b border-slate-100 px-3 py-2 text-slate-700" title={row.shipper_name || "-"}>{row.shipper_name || "-"}</td>
         <td className="border-b border-slate-100 px-3 py-2">
           <div className="truncate text-slate-700">{row.recipient_name || "-"}</div>
           <div className="truncate text-[11px] text-slate-400">{row.recipient_code || "-"}</div>
