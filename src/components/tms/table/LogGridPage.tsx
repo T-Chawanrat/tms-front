@@ -23,9 +23,10 @@ type LogGridPageProps = {
   title: string;
   endpoint: string;
   fields: LogColumn[];
+  searchPlaceholder?: string;
 };
 
-export default function LogGridPage({ title, endpoint, fields }: LogGridPageProps) {
+export default function LogGridPage({ title, endpoint, fields, searchPlaceholder = "ค้นหาข้อมูลในตาราง" }: LogGridPageProps) {
   const [rows, setRows] = useState<LogRow[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -96,7 +97,7 @@ export default function LogGridPage({ title, endpoint, fields }: LogGridPageProp
       <div className="mb-2 flex shrink-0 flex-wrap items-center justify-between gap-3">
         <h1 className="text-base font-semibold text-slate-900">{title}</h1>
         <div className="flex flex-wrap items-center gap-2">
-        <Input aria-label="ค้นหาข้อมูลในตาราง" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="ค้นหาข้อมูลในตาราง" className="!h-8 !w-[520px] max-w-full !rounded-md !text-xs" />
+        <Input aria-label={searchPlaceholder} value={search} onChange={(event) => setSearch(event.target.value)} placeholder={searchPlaceholder} className="!h-8 !w-[520px] max-w-full !rounded-md !text-xs" />
         <ExportExcelButton onClick={handleExport} disabled={loading || filteredRows.length === 0} className="inline-flex h-8 items-center gap-1.5 rounded-md border border-emerald-200 bg-emerald-50 px-3 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 disabled:opacity-50" />
         <RefreshButton onClick={() => void loadLogs()} loading={loading} className="inline-flex h-8 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50" />
         </div>

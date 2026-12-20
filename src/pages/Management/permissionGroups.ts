@@ -13,6 +13,7 @@ export const permissionGroups = [
       "MANAGE_ROUTES",
       "CONTRACTOR_CREATE",
       "MOVE",
+      "MOVE_UNLOAD",
       "DELIVERY_CLOSE_MEDIA",
     ],
   },
@@ -21,7 +22,7 @@ export const permissionGroups = [
   { name: "รายงาน", codes: ["PENDING_REPORT_RECEIVE", "PENDING_REPORT_SN", "PENDING_REPORT_DT"] },
   {
     name: "Logs",
-    codes: ["LOG_LABEL_PRINT", "LOG_PRODUCT_TRUCK", "LOG_DELIVERY_TRUCK", "LOG_PRODUCT_WAREHOUSE", "LOG_RECEIVE_CREATE", "LOG_RECEIVE_IMPORT"],
+    codes: ["LOG_LABEL_PRINT", "LOG_PRODUCT_TRUCK", "LOG_DELIVERY_TRUCK", "LOG_MOVE_UNLOAD", "LOG_PRODUCT_WAREHOUSE", "LOG_RECEIVE_CREATE", "LOG_RECEIVE_IMPORT"],
   },
   { name: "แผนที่", codes: ["MAP"] },
 ];

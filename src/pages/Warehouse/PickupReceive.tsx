@@ -218,8 +218,8 @@ export default function PickupReceive({ embedded = false }: { embedded?: boolean
         <div className="mb-3 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{message}</div>
       )}
       <div className="grid min-h-0 flex-1 gap-3 xl:grid-cols-2">
-        <ReceiveTable rows={pendingRows} variant="truck" pending loading={loading && !pendingRows.length} />
-        <ReceiveTable rows={scannedRows} variant="truck" pending={false} loading={loading && !scannedRows.length} />
+        <ReceiveTable rows={pendingRows} variant="truck" hideDate pending loading={loading && !pendingRows.length} />
+        <ReceiveTable rows={scannedRows} variant="truck" hideDate pending={false} loading={loading && !scannedRows.length} />
       </div>
       <ConfirmModal
         open={confirmSaveOpen}

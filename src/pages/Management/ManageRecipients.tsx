@@ -1,11 +1,11 @@
 import Input from "../../components/tms/form/Input";
 import FormError from "../../components/tms/form/FormError";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import StatusModal from "../../components/tms/modal/StatusModal";
 import { showErrorToast } from "../../utils/toast";
 import SearchableSelect from "../../components/tms/form/SearchableSelect";
-import { DataGrid, type GridColDef, type GridPaginationModel } from "@mui/x-data-grid";
-import { ChevronDown, ChevronRight, Pencil, Plus, X } from "lucide-react";
+import { DataGrid, type GridColDef, type GridPaginationModel, type GridSortModel } from "@mui/x-data-grid";
+import { ChevronDown, ChevronRight, LoaderCircle, Pencil, Plus, X } from "lucide-react";
 import L from "leaflet";
 import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
@@ -38,6 +38,10 @@ type RecipientDetailsInlinePanelProps = {
   onCreateDetail: (recipient: Recipient) => void;
   onEditDetail: (recipient: Recipient, detail: RecipientDetail) => void;
   onOpenStatus: (recipient: Recipient, detail: RecipientDetail) => void;
+  page: number;
+  hasMore: boolean;
+  loading: boolean;
+  onLoadMore: () => void;
 };
 
 const getErrorMessage = (err: unknown, fallback: string) => {
@@ -157,7 +161,9 @@ function RecipientLocationPicker({ latitude, longitude, onChange }: { latitude: 
   );
 }
 
-function RecipientDetailsInlinePanel({ recipient, onCreateDetail, onEditDetail, onOpenStatus }: RecipientDetailsInlinePanelProps) {
+function RecipientDetailsInlinePanel({ recipient, onCreateDetail, onEditDetail, onOpenStatus, hasMore, loading, onLoadMore }: RecipientDetailsInlinePanelProps) {
+  const loadingMore = useRef(false);
+  useEffect(() => { if (!loading) loadingMore.current = false; }, [loading]);
   return (
     <div className="w-full bg-slate-50 px-6 py-4">
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
@@ -183,7 +189,13 @@ function RecipientDetailsInlinePanel({ recipient, onCreateDetail, onEditDetail, 
           </button>
         </div>
 
-        <div className="overflow-x-auto">
+        <div className="max-h-96 overflow-auto" onScroll={(event) => {
+          const element = event.currentTarget;
+          if (hasMore && !loading && !loadingMore.current && element.scrollHeight - element.scrollTop - element.clientHeight < 100) {
+            loadingMore.current = true;
+            onLoadMore();
+          }
+        }}>
           <div className="min-w-[1680px]">
             <div className="grid grid-cols-[220px_320px_140px_140px_140px_100px_130px_150px_110px_90px] gap-3 px-4 py-2 bg-slate-50 text-xs font-semibold text-slate-500 border-b border-slate-200">
               <div>recipient_detail_name</div>
@@ -198,7 +210,9 @@ function RecipientDetailsInlinePanel({ recipient, onCreateDetail, onEditDetail, 
               <div className="text-center">edit</div>
             </div>
 
-            {!recipient.details?.length ? (
+            {loading && !recipient.details?.length ? (
+              <div className="px-4 py-5 text-sm text-slate-500">กำลังโหลดที่อยู่...</div>
+            ) : !recipient.details?.length ? (
               <div className="px-4 py-5 text-sm text-slate-400">ยังไม่มีที่อยู่ของผู้รับนี้ กดปุ่ม “เพิ่มที่อยู่” เพื่อเพิ่ม</div>
             ) : (
               recipient.details.map((detail: RecipientDetail, index: number) => (
@@ -262,6 +276,7 @@ function RecipientDetailsInlinePanel({ recipient, onCreateDetail, onEditDetail, 
                 </div>
               ))
             )}
+            {loading && Boolean(recipient.details?.length) && <div className="px-4 py-3 text-sm text-slate-500">กำลังโหลดที่อยู่เพิ่มเติม...</div>}
           </div>
         </div>
       </div>
@@ -288,8 +303,14 @@ export default function ManageRecipients() {
   });
 
   const [rowCount, setRowCount] = useState(0);
+  const [sortModel, setSortModel] = useState<GridSortModel>([]);
   const [expandedRecipientId, setExpandedRecipientId] = useState<Id | null>(null);
   const [detailsByRecipientId, setDetailsByRecipientId] = useState<Record<string, RecipientDetail[]>>({});
+  const [detailPages, setDetailPages] = useState<Record<string, { page: number; hasMore: boolean }>>({});
+  const [loadingDetailId, setLoadingDetailId] = useState<string | null>(null);
+  const detailRequestId = useRef(0);
+
+  useEffect(() => () => { detailRequestId.current += 1; }, [customerId]);
 
   const [showModal, setShowModal] = useState(false);
 
@@ -346,7 +367,17 @@ export default function ManageRecipients() {
   const displayRows = useMemo<DisplayRow[]>(() => {
     const result: DisplayRow[] = [];
 
-    groupedRows.forEach((recipient) => {
+    const sortedRecipients = [...groupedRows];
+    const sort = sortModel[0];
+    if (sort?.sort) {
+      const direction = sort.sort === "asc" ? 1 : -1;
+      sortedRecipients.sort((a, b) => {
+        if (sort.field === "address_count") return (Number(a.address_count || 0) - Number(b.address_count || 0)) * direction;
+        const field = sort.field as keyof Recipient;
+        return String(a[field] ?? "").localeCompare(String(b[field] ?? ""), "th", { numeric: true }) * direction;
+      });
+    }
+    sortedRecipients.forEach((recipient) => {
       result.push({
         ...recipient,
         id: `recipient-${recipient.recipient_id}`,
@@ -363,7 +394,7 @@ export default function ManageRecipients() {
     });
 
     return result;
-  }, [groupedRows, expandedRecipientId]);
+  }, [groupedRows, expandedRecipientId, sortModel]);
 
   const getAddressLabel = (detail: RecipientDetail | null) => {
     if (!detail) return "";
@@ -737,8 +768,32 @@ export default function ManageRecipients() {
     }
   };
 
-  const toggleExpandedRecipient = async (recipient: DisplayRow) => {
+  const loadDetailPage = async (recipientId: Id, page: number) => {
+    const recipientKey = String(recipientId);
+    const requestId = ++detailRequestId.current;
+    setLoadingDetailId(recipientKey);
+    try {
+      const res = await AxiosInstance.get(`/manage/recipients/${customerId}/${recipientId}/details`, { params: { page } });
+      if (requestId !== detailRequestId.current) return;
+      const details = Array.isArray(res.data?.data) ? res.data.data : [];
+      setDetailsByRecipientId((prev) => {
+        const existing = page > 1 ? prev[recipientKey] || [] : [];
+        const existingIds = new Set(existing.map((detail) => String(detail.recipient_detail_id)));
+        return { ...prev, [recipientKey]: [...existing, ...details.filter((detail: RecipientDetail) => !existingIds.has(String(detail.recipient_detail_id)))] };
+      });
+      setDetailPages((prev) => ({ ...prev, [recipientKey]: { page, hasMore: Boolean(res.data?.pagination?.hasMore) } }));
+    } catch (err) {
+      if (requestId === detailRequestId.current) showErrorToast(getErrorMessage(err, "ไม่สามารถโหลดที่อยู่ผู้รับได้"));
+    } finally {
+      if (requestId === detailRequestId.current) setLoadingDetailId(null);
+    }
+  };
+
+  const toggleExpandedRecipient = (recipient: DisplayRow) => {
     if (!recipient || recipient.rowType === "detail") return;
+
+    detailRequestId.current += 1;
+    setLoadingDetailId(null);
 
     if (String(expandedRecipientId) === String(recipient.recipient_id)) {
       setExpandedRecipientId(null);
@@ -752,18 +807,8 @@ export default function ManageRecipients() {
       return;
     }
 
-    try {
-      const res = await AxiosInstance.get(`/manage/recipients/${customerId}/${recipient.recipient_id}/details`);
-      const details = Array.isArray(res.data?.data) ? res.data.data : [];
-
-      setDetailsByRecipientId((prev) => ({
-        ...prev,
-        [recipientKey]: details,
-      }));
-      setExpandedRecipientId(recipient.recipient_id);
-    } catch (err) {
-      showErrorToast(getErrorMessage(err, "ไม่สามารถโหลดที่อยู่ผู้รับได้"));
-    }
+    setExpandedRecipientId(recipient.recipient_id);
+    void loadDetailPage(recipient.recipient_id, 1);
   };
 
   const columns = useMemo<GridColDef<DisplayRow>[]>(
@@ -788,6 +833,10 @@ export default function ManageRecipients() {
                   onCreateDetail={openCreateDetail}
                   onEditDetail={openEditDetail}
                   onOpenStatus={openDetailStatusModal}
+                  page={detailPages[String(params.row.recipient.recipient_id)]?.page ?? 1}
+                  hasMore={detailPages[String(params.row.recipient.recipient_id)]?.hasMore ?? false}
+                  loading={loadingDetailId === String(params.row.recipient.recipient_id)}
+                  onLoadMore={() => void loadDetailPage(params.row.recipient.recipient_id, (detailPages[String(params.row.recipient.recipient_id)]?.page ?? 1) + 1)}
                 />
               </div>
             );
@@ -806,7 +855,7 @@ export default function ManageRecipients() {
                 className="w-8 h-8 inline-flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-600"
                 title={isExpanded ? "ปิดรายละเอียด" : "ดูรายละเอียดที่อยู่"}
               >
-                {isExpanded ? <ChevronDown size={18} /> : <ChevronRight size={18} />}
+                {loadingDetailId === String(params.row.recipient_id) ? <LoaderCircle size={18} className="animate-spin" /> : isExpanded ? <ChevronDown size={18} /> : <ChevronRight size={18} />}
               </button>
             </div>
           );
@@ -919,7 +968,7 @@ export default function ManageRecipients() {
         },
       },
     ],
-    [customerId, detailsByRecipientId, expandedRecipientId],
+    [customerId, detailsByRecipientId, detailPages, expandedRecipientId, loadingDetailId],
   );
 
   return (
@@ -1021,6 +1070,9 @@ export default function ManageRecipients() {
           loading={loading}
           rowCount={rowCount}
           paginationMode="server"
+          sortingMode="server"
+          sortModel={sortModel}
+          onSortModelChange={setSortModel}
           paginationModel={paginationModel}
           onPaginationModelChange={(model: GridPaginationModel) => {
             setPaginationModel(model);
@@ -1033,7 +1085,8 @@ export default function ManageRecipients() {
           columnHeaderHeight={48}
           getRowHeight={(params: any) => {
             if (String(params.id).startsWith("detail-")) {
-              return "auto";
+              const count = params.model.recipient.details?.length || 0;
+              return Math.min(500, 160 + count * 56);
             }
 
             return 52;
@@ -1105,6 +1158,8 @@ export default function ManageRecipients() {
               padding: 0,
               borderBottom: "1px solid #e2e8f0",
               alignItems: "stretch",
+              lineHeight: "normal",
+              whiteSpace: "normal",
               maxHeight: "none !important",
             },
 

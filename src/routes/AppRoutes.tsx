@@ -16,6 +16,7 @@ const LabelPrintPage = lazy(() => import("../pages/Labels/LabelPrintPage"));
 const LogDeliveryTruck = lazy(() => import("../pages/Logs/LogDeliveryTruck"));
 const LogLabelPrint = lazy(() => import("../pages/Logs/LogLabelPrint"));
 const LogProductTruck = lazy(() => import("../pages/Logs/LogProductTruck"));
+const LogMoveUnload = lazy(() => import("../pages/Logs/LogMoveUnload"));
 const LogProductWarehouse = lazy(() => import("../pages/Logs/LogProductWarehouse"));
 const LogReceiveCreate = lazy(() => import("../pages/Logs/LogReceiveCreate"));
 const LogReceiveImport = lazy(() => import("../pages/Logs/LogReceiveImport"));
@@ -40,6 +41,8 @@ const PendingReportReceive = lazy(() => import("../pages/Reports/PendingReportRe
 const PendingReportSn = lazy(() => import("../pages/Reports/PendingReportSn"));
 const ProductTruck = lazy(() => import("../pages/Warehouse/ProductTruck"));
 const ProductWarehouse = lazy(() => import("../pages/Warehouse/ProductWarehouse"));
+const TrackingVertical = lazy(() => import("../pages/Tracking/TrackingVertical"));
+const TrackingHorizontal = lazy(() => import("../pages/Tracking/TrackingHorizontal"));
 const ProductWarehouseSerial = lazy(() => import("../pages/Warehouse/ProductWarehouseSerial"));
 const ProgramIssueReport = lazy(() => import("../pages/Support/ProgramIssueReport"));
 const ProgramVersions = lazy(() => import("../pages/Support/ProgramVersions"));
@@ -77,6 +80,7 @@ export default function AppRoutes() {
           <Route path="/logs/delivery-trucks" element={<LogDeliveryTruck />} />
           <Route path="/logs/label-print" element={<LogLabelPrint />} />
           <Route path="/logs/product-trucks" element={<LogProductTruck />} />
+          <Route path="/logs/move-unload" element={<LogMoveUnload />} />
           <Route path="/logs/product-warehouses" element={<LogProductWarehouse />} />
           <Route path="/logs/receive-create" element={<LogReceiveCreate />} />
           <Route path="/logs/receive-imports" element={<LogReceiveImport />} />
@@ -100,6 +104,8 @@ export default function AppRoutes() {
           <Route path="/pending-report/sn" element={<PendingReportSn />} />
           <Route path="/product-truck" element={<ProductTruck />} />
           <Route path="/product-warehouse" element={<ProductWarehouse />} />
+          <Route path="/parcel-tracking/vertical" element={<TrackingVertical />} />
+          <Route path="/parcel-tracking/horizontal" element={<TrackingHorizontal />} />
           <Route path="/product-warehouse/serials" element={<ProductWarehouseSerial />} />
           <Route path="/program-issues" element={<ProgramIssueReport />} />
           <Route path="/program-versions" element={<ProgramVersions />} />

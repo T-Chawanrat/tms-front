@@ -10,10 +10,14 @@ import { ColumnWidthsProvider } from "./context/ColumnWidthsContext.tsx";
 
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import { createTheme, ThemeProvider as MuiThemeProvider } from "@mui/material/styles";
+
+const muiTheme = createTheme({ typography: { fontFamily: "var(--font-thai, Sarabun, sans-serif)" } });
 
 createRoot(document.getElementById("root")!).render(
   <AuthProvider>
     <ThemeProvider>
+      <MuiThemeProvider theme={muiTheme}>
       <LocalizationProvider dateAdapter={AdapterDayjs}>
         <AppWrapper>
           <ColumnWidthsProvider>
@@ -21,6 +25,7 @@ createRoot(document.getElementById("root")!).render(
           </ColumnWidthsProvider>
         </AppWrapper>
       </LocalizationProvider>
+      </MuiThemeProvider>
     </ThemeProvider>
   </AuthProvider>
 );

@@ -3,6 +3,8 @@ import { useAuth } from "../../context/AuthContext";
 import WarehouseReceive from "./WarehouseReceive";
 import DcReceive from "./DcReceive";
 import PickupReceive from "./PickupReceive";
+import DriverReturnReceive from "./DriverReturnReceive";
+import CombinedReceivePreview from "./CombinedReceivePreview";
 
 export default function ReceiveTab() {
   const { pathname, search } = useLocation();
@@ -11,7 +13,9 @@ export default function ReceiveTab() {
   const canReceiveDc = permissions.includes("DC_RECEIVE");
   const canReceivePickup = permissions.includes("PICKUP_RECEIVE");
   const requested = new URLSearchParams(search).get("tab");
-  const active = requested === "pickup" && canReceivePickup ? "pickup"
+  const active = requested === "combined-preview" && canReceiveWarehouse && canReceivePickup ? "combined-preview"
+    : requested === "driver-return" && canReceiveWarehouse ? "driver-return"
+    : requested === "pickup" && canReceivePickup ? "pickup"
     : requested === "dc" && canReceiveDc ? "dc"
     : requested === "warehouse" && canReceiveWarehouse ? "warehouse"
     : pathname === "/wh-receive" && canReceiveWarehouse ? "warehouse"
@@ -20,6 +24,8 @@ export default function ReceiveTab() {
   const tabs = [
     { id: "warehouse", label: "รับเข้าจากบิล", path: "/dc-receive?tab=warehouse", visible: canReceiveWarehouse },
     { id: "dc", label: "รับจากรถขนย้าย", path: "/dc-receive?tab=dc", visible: canReceiveDc },
+    { id: "combined-preview", label: "รับเข้าจากรถ", path: "/dc-receive?tab=combined-preview", visible: canReceiveWarehouse && canReceivePickup },
+    { id: "driver-return", label: "รับคืนจากคนขับ", path: "/dc-receive?tab=driver-return", visible: canReceiveWarehouse },
     { id: "pickup", label: "รับจากรถเข้ารับ", path: "/dc-receive?tab=pickup", visible: canReceivePickup },
   ];
 
@@ -41,6 +47,8 @@ export default function ReceiveTab() {
         {!canReceiveWarehouse && !canReceiveDc && !canReceivePickup && (
           <p className="p-6 text-sm text-slate-600">คุณไม่มีสิทธิ์รับสินค้าเข้าคลัง</p>
         )}
+        {active === "combined-preview" && canReceiveWarehouse && canReceivePickup && <CombinedReceivePreview />}
+        {active === "driver-return" && canReceiveWarehouse && <DriverReturnReceive />}
         {active === "warehouse" && canReceiveWarehouse && <WarehouseReceive embedded />}
         {active === "dc" && canReceiveDc && <DcReceive embedded />}
         {active === "pickup" && canReceivePickup && <PickupReceive embedded />}

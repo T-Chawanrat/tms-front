@@ -19,9 +19,10 @@ type ReceiveTableProps = {
   variant: "warehouse" | "truck";
   pending: boolean;
   loading?: boolean;
+  hideDate?: boolean;
 };
 
-export default function ReceiveTable({ rows, variant, pending, loading = false }: ReceiveTableProps) {
+export default function ReceiveTable({ rows, variant, pending, loading = false, hideDate = false }: ReceiveTableProps) {
   const truckCount = new Set(rows.map((row) => row.truck_load_id).filter(Boolean)).size;
   const badge = pending ? "bg-red-50 text-red-600" : "bg-emerald-50 text-emerald-700";
   const serialBadge = pending ? "border-red-300 bg-red-50 text-red-600" : "border-emerald-300 bg-emerald-50 text-emerald-700";
@@ -42,7 +43,7 @@ export default function ReceiveTable({ rows, variant, pending, loading = false }
             {truck ? (
               <tr>
                 <th className="w-[330px] whitespace-nowrap border-b border-slate-200 px-3 py-2 text-left">SERIAL NO</th>
-                <th className="w-[180px] whitespace-nowrap border-b border-slate-200 px-3 py-2 text-left">วันที่</th>
+                {!hideDate && <th className="w-[180px] whitespace-nowrap border-b border-slate-200 px-3 py-2 text-left">วันที่</th>}
                 <th className="w-[200px] whitespace-nowrap border-b border-slate-200 px-3 py-2 text-left">เลขใบปิดบรรทุก</th>
                 <th className="w-[170px] whitespace-nowrap border-b border-slate-200 px-3 py-2 text-left">คนขับ</th>
                 <th className="w-[170px] whitespace-nowrap border-b border-slate-200 px-3 py-2 text-left">ทะเบียนรถ</th>
@@ -57,14 +58,14 @@ export default function ReceiveTable({ rows, variant, pending, loading = false }
           </thead>
           <tbody>
             {loading || !rows.length ? (
-              <tr><td colSpan={truck ? 5 : 3} className="px-3 py-10 text-center text-sm text-slate-500">{loading ? "กำลังโหลดรายการ..." : pending ? "ไม่มีรายการรอยิง" : "ยังไม่มีรายการรอยืนยัน"}</td></tr>
+              <tr><td colSpan={truck ? (hideDate ? 4 : 5) : 3} className="px-3 py-10 text-center text-sm text-slate-500">{loading ? "กำลังโหลดรายการ..." : pending ? "ไม่มีรายการรอยิง" : "ยังไม่มีรายการรอยืนยัน"}</td></tr>
             ) : rows.map((row, index) => (
               <tr key={`${row.truck_load_id ?? ""}-${row.serial_id ?? ""}-${row.serial_no}-${index}`} className={`${index % 2 === 0 ? "bg-white" : "bg-slate-50/70"} ${hover}`}>
                 <td title={row.serial_no} className={`border-b border-slate-100 px-3 py-2 align-top ${truck ? "whitespace-nowrap" : ""}`}>
                   <span className={`inline-block rounded-lg border px-2.5 py-1 font-mono text-sm font-semibold leading-5 ${truck ? "whitespace-nowrap" : "max-w-full break-all whitespace-normal"} ${serialBadge}`}>{row.serial_no}</span>
                 </td>
                 {truck ? <>
-                  <td className="whitespace-nowrap border-b border-slate-100 px-3 py-2">{formatThaiDateTime(row.movement_date)}</td>
+                  {!hideDate && <td className="whitespace-nowrap border-b border-slate-100 px-3 py-2">{formatThaiDateTime(row.movement_date)}</td>}
                   <td className="whitespace-nowrap border-b border-slate-100 px-3 py-2">{row.truck_code || "-"}</td>
                   <td className="whitespace-nowrap border-b border-slate-100 px-3 py-2">{row.driver_name || "-"}</td>
                   <td className="whitespace-nowrap border-b border-slate-100 px-3 py-2">{[row.license_plate, row.license_province].filter(Boolean).join(" ") || "-"}</td>

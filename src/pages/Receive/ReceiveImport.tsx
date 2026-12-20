@@ -10,6 +10,7 @@ import AxiosInstance from "../../services/apiClient";
 import CustomerDropdown, { type Customer } from "../../components/tms/dropdown/CustomerDropdown";
 import SearchableSelect, { type SearchableOption } from "../../components/tms/form/SearchableSelect";
 import { normalizeText, isBlankText, isValidThaiPhone, isPositiveNumberText } from "../../utils/textSanitizer";
+import { validateImportFlags } from "./importValidation";
 import { formatExcelPreviewDate } from "../../utils/dateTime";
 
 type ImportRow = {
@@ -101,6 +102,9 @@ const normalizeRow = (row: Record<string, unknown>): ImportRow => {
     normalized[column] = normalizeText(row[column]);
   });
 
+  normalized.IS_COD = normalized.IS_COD?.trim().toUpperCase() || "N";
+  normalized.IS_DOCUMENT_RETURN = normalized.IS_DOCUMENT_RETURN?.trim().toUpperCase() || "N";
+
   return normalized as ImportRow;
 };
 
@@ -130,11 +134,11 @@ const findInvalidPhoneRows = (rows: ImportRow[]) => {
   return invalid;
 };
 
-const findBlankShipperCodeRows = (rows: ImportRow[]) => {
+const findBlankCodeRows = (rows: ImportRow[], field: "SHIPPER_CODE" | "RECIPIENT_CODE") => {
   const invalid: Record<number, boolean> = {};
 
   rows.forEach((row, index) => {
-    if (isBlankText(row.SHIPPER_CODE)) {
+    if (isBlankText(row[field])) {
       invalid[index] = true;
     }
   });
@@ -215,8 +219,18 @@ export default function ReceiveImport() {
   }, [rows, duplicates]);
 
   const invalidPhoneRows = useMemo(() => findInvalidPhoneRows(rows), [rows]);
+  const { cod: invalidCodRows, document: duplicateDocumentRows, invalidCod: invalidCodFlagRows, invalidDocument: invalidDocumentFlagRows, invalidSerial: invalidSerialRows, invalidSerialFlag: invalidSerialFlagRows } = useMemo(() => validateImportFlags(rows), [rows]);
+  const hasDuplicateCod = Object.values(invalidCodRows).some((row) => row.duplicate);
+  const hasInvalidCodAmount = Object.values(invalidCodRows).some((row) => row.amount);
+  const hasUnexpectedCodAmount = Object.values(invalidCodRows).some((row) => row.unexpectedAmount);
+  const hasDuplicateDocument = Object.keys(duplicateDocumentRows).length > 0;
+  const hasInvalidCodFlag = Object.keys(invalidCodFlagRows).length > 0;
+  const hasInvalidDocumentFlag = Object.keys(invalidDocumentFlagRows).length > 0;
+  const hasInvalidSerial = Object.keys(invalidSerialRows).length > 0;
+  const hasInvalidSerialFlag = Object.keys(invalidSerialFlagRows).length > 0;
 
-  const blankShipperCodeRows = useMemo(() => findBlankShipperCodeRows(rows), [rows]);
+  const blankShipperCodeRows = useMemo(() => findBlankCodeRows(rows, "SHIPPER_CODE"), [rows]);
+  const blankRecipientCodeRows = useMemo(() => findBlankCodeRows(rows, "RECIPIENT_CODE"), [rows]);
 
   const invalidSubdistrictRows = useMemo(() => findInvalidSubdistrictRows(rows), [rows]);
   const invalidPickupCount = rows.filter((row) => !["N", "CUSTOMER", "SHIPPER"].includes(row.PICKUP.trim().toUpperCase())).length;
@@ -244,9 +258,11 @@ export default function ReceiveImport() {
   const hasDuplicateSerial = duplicateSerialRowCount > 0;
   const hasInvalidPhone = invalidPhoneCount > 0;
   const hasBlankShipperCode = blankShipperCodeCount > 0;
+  const blankRecipientCodeCount = Object.keys(blankRecipientCodeRows).length;
+  const hasBlankRecipientCode = blankRecipientCodeCount > 0;
   const hasInvalidSubdistrict = invalidSubdistrictCount > 0;
 
-  const hasValidationError = hasDuplicateSerial || hasInvalidPhone || hasBlankShipperCode || hasInvalidSubdistrict || invalidPickupCount > 0;
+  const hasValidationError = hasDuplicateSerial || hasInvalidPhone || hasBlankShipperCode || hasBlankRecipientCode || hasInvalidSubdistrict || invalidPickupCount > 0 || hasDuplicateCod || hasInvalidCodAmount || hasUnexpectedCodAmount || hasDuplicateDocument || hasInvalidCodFlag || hasInvalidDocumentFlag || hasInvalidSerial || hasInvalidSerialFlag;
 
   const billCount = useMemo(() => {
     const set = new Set<string>();
@@ -576,6 +592,14 @@ export default function ReceiveImport() {
 
         {hasValidationError && (
           <div className="mt-2 flex flex-wrap items-center gap-2">
+            {hasDuplicateCod && <span className="rounded-md border border-red-200 bg-red-50 px-2 py-1 text-xs font-semibold text-red-700">บิลเดียวกันระบุ IS_COD เป็น Y ได้เพียง 1 แถว</span>}
+            {hasInvalidCodFlag && <span className="rounded-md border border-red-200 bg-red-50 px-2 py-1 text-xs font-semibold text-red-700">IS_COD ต้องเป็น N, Y หรือเว้นว่าง</span>}
+            {hasInvalidDocumentFlag && <span className="rounded-md border border-red-200 bg-red-50 px-2 py-1 text-xs font-semibold text-red-700">IS_DOCUMENT_RETURN ต้องเป็น N, Y หรือเว้นว่าง</span>}
+            {hasInvalidSerial && <span className="rounded-md border border-red-200 bg-red-50 px-2 py-1 text-xs font-semibold text-red-700">IS_SERIAL_NO = Y ต้องระบุ SERIAL_NO และ N ต้องเว้น SERIAL_NO ว่าง</span>}
+            {hasInvalidSerialFlag && <span className="rounded-md border border-red-200 bg-red-50 px-2 py-1 text-xs font-semibold text-red-700">IS_SERIAL_NO ต้องเป็น N หรือ Y ทุกแถว</span>}
+            {hasDuplicateDocument && <span className="rounded-md border border-red-200 bg-red-50 px-2 py-1 text-xs font-semibold text-red-700">บิลเดียวกันระบุ IS_DOCUMENT_RETURN เป็น Y ได้เพียง 1 แถว</span>}
+            {hasInvalidCodAmount && <span className="rounded-md border border-red-200 bg-red-50 px-2 py-1 text-xs font-semibold text-red-700">แถวที่เป็น COD ต้องระบุยอดมากกว่า 0</span>}
+            {hasUnexpectedCodAmount && <span className="rounded-md border border-red-200 bg-red-50 px-2 py-1 text-xs font-semibold text-red-700">IS_COD = N ต้องไม่มียอด COD</span>}
             {invalidPickupCount > 0 && <span className="rounded-md border border-red-200 bg-red-50 px-2 py-1 text-xs font-semibold text-red-700">PICKUP ต้องเป็น N, CUSTOMER หรือ SHIPPER ({invalidPickupCount} แถว)</span>}
             {hasDuplicateSerial && (
               <span className="rounded-md border border-red-200 bg-red-50 px-2 py-1 text-xs font-semibold text-red-700">
@@ -592,6 +616,12 @@ export default function ReceiveImport() {
             {hasBlankShipperCode && (
               <span className="rounded-md border border-red-200 bg-red-50 px-2 py-1 text-xs font-semibold text-red-700">
                 SHIPPER_CODE ว่าง {blankShipperCodeCount} แถว
+              </span>
+            )}
+
+            {hasBlankRecipientCode && (
+              <span className="rounded-md border border-red-200 bg-red-50 px-2 py-1 text-xs font-semibold text-red-700">
+                RECIPIENT_CODE ว่าง {blankRecipientCodeCount} แถว
               </span>
             )}
 
@@ -697,10 +727,17 @@ export default function ReceiveImport() {
                   const isDuplicateSerial = Boolean(serialNo && duplicates[serialNo] > 1);
                   const isInvalidPhone = Boolean(invalidPhoneRows[index]);
                   const isBlankShipperCode = Boolean(blankShipperCodeRows[index]);
+                  const isBlankRecipientCode = Boolean(blankRecipientCodeRows[index]);
                   const isInvalidSubdistrict = Boolean(invalidSubdistrictRows[index]);
                   const isInvalidPickup = !["N", "CUSTOMER", "SHIPPER"].includes(row.PICKUP.trim().toUpperCase());
+                  const codError = invalidCodRows[index];
+                  const isDuplicateDocument = Boolean(duplicateDocumentRows[index]);
+                  const invalidCodFlag = Boolean(invalidCodFlagRows[index]);
+                  const invalidDocumentFlag = Boolean(invalidDocumentFlagRows[index]);
+                  const isInvalidSerial = Boolean(invalidSerialRows[index]);
+                  const isInvalidSerialFlag = Boolean(invalidSerialFlagRows[index]);
 
-                  const isErrorRow = isDuplicateSerial || isInvalidPhone || isBlankShipperCode || isInvalidSubdistrict || isInvalidPickup;
+                  const isErrorRow = isDuplicateSerial || isInvalidPhone || isBlankShipperCode || isBlankRecipientCode || isInvalidSubdistrict || isInvalidPickup || isDuplicateDocument || invalidCodFlag || invalidDocumentFlag || isInvalidSerial || isInvalidSerialFlag || Boolean(codError?.duplicate || codError?.amount || codError?.unexpectedAmount);
 
                   return (
                     <tr
@@ -736,9 +773,17 @@ export default function ReceiveImport() {
 
                         const isBadCell =
                           (isDuplicateSerial && isSerialColumn) ||
+                          (isInvalidSerial && (column === "IS_SERIAL_NO" || isSerialColumn)) ||
+                          (isInvalidSerialFlag && column === "IS_SERIAL_NO") ||
                           (isInvalidPhone && isTelColumn) ||
                           (isBlankShipperCode && isShipperCodeColumn) ||
+                          (isBlankRecipientCode && column === "RECIPIENT_CODE") ||
                           (isInvalidPickup && column === "PICKUP") ||
+                          (Boolean(codError?.duplicate) && column === "IS_COD") ||
+                          (invalidCodFlag && column === "IS_COD") ||
+                          (Boolean(codError?.amount || codError?.unexpectedAmount) && column === "COD") ||
+                          (isDuplicateDocument && column === "IS_DOCUMENT_RETURN") ||
+                          (invalidDocumentFlag && column === "IS_DOCUMENT_RETURN") ||
                           (isInvalidSubdistrict && isRecipientAddressColumn);
 
                         return (
