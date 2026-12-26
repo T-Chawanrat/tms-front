@@ -13,6 +13,7 @@ export type ReceiveSerialRow = {
   serial_no: string | null;
 
   package_id: number | null;
+  package_code: string | null;
   package_name: string | null;
   package_detail_id: number | null;
   package_detail_name: string | null;

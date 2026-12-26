@@ -1,13 +1,17 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { Search, PackageSearch } from "lucide-react";
 import FormControl from "@mui/material/FormControl";
 import FormControlLabel from "@mui/material/FormControlLabel";
+import List from "@mui/material/List";
+import ListItemButton from "@mui/material/ListItemButton";
+import ListItemText from "@mui/material/ListItemText";
 import Radio from "@mui/material/Radio";
 import RadioGroup from "@mui/material/RadioGroup";
 import AxiosInstance from "../../services/apiClient";
 import Input from "../../components/tms/form/Input";
-import { HorizontalTimeline, VerticalTimeline, type TrackingEvent } from "./TrackingTimeline";
+import { TrackingTimeline, type TrackingEvent } from "./TrackingTimeline";
+import DeliveryProofs, { type DeliveryProof } from "./DeliveryProofs";
 
 type SearchType = "receive_code" | "serial_no" | "reference_no";
 type Parcel = {
@@ -21,10 +25,11 @@ type Parcel = {
   recipient_name: string | null;
   latest_status: TrackingEvent | null;
   history: TrackingEvent[];
+  delivery: DeliveryProof | null;
 };
 type Response = { data: Parcel[]; page: number; has_more: boolean };
 
-export default function TrackingPage({ orientation }: { orientation: "vertical" | "horizontal" }) {
+export default function TrackingPage() {
   const [params] = useSearchParams();
   const initialType = params.get("type");
   const [type, setType] = useState<SearchType>(initialType === "serial_no" || initialType === "reference_no" ? initialType : "receive_code");
@@ -72,35 +77,17 @@ export default function TrackingPage({ orientation }: { orientation: "vertical" 
     event.preventDefault();
     if (value.trim()) void search(type, value.trim(), 1);
   };
-  const query = new URLSearchParams({ type, value }).toString();
 
   useEffect(() => {
     if (value.trim()) void search(type, value.trim(), 1);
-    // Search the values passed when navigating between the two preview pages.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
-    <div className="font-thai w-full min-w-0 space-y-4 p-4 sm:p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-bold text-slate-900">เช็กสถานะพัสดุ</h1>
-        <div className="inline-flex gap-1 rounded-lg bg-slate-100 p-1 text-sm font-semibold">
-          <Link
-            to={`/parcel-tracking/vertical?${query}`}
-            className={`rounded-lg px-4 py-2 ${orientation === "vertical" ? "bg-white text-blue-700 shadow-sm" : "text-slate-500"}`}
-          >
-            แบบแนวตั้ง
-          </Link>
-          <Link
-            to={`/parcel-tracking/horizontal?${query}`}
-            className={`rounded-lg px-4 py-2 ${orientation === "horizontal" ? "bg-white text-blue-700 shadow-sm" : "text-slate-500"}`}
-          >
-            แบบแนวนอน
-          </Link>
-        </div>
-      </div>
-      <form onSubmit={submit} className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-        <FormControl component="fieldset" sx={{ "& .MuiFormControlLabel-label": { fontFamily: "inherit" } }}>
+    <div className="font-thai w-full min-w-0 space-y-3 p-3 sm:p-4 text-[13px]">
+      <h1 className="text-base font-semibold text-slate-900">เช็กสถานะพัสดุ</h1>
+      <form onSubmit={submit} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+        <FormControl component="fieldset" sx={{ "& .MuiFormControlLabel-label": { fontFamily: "inherit", fontSize: 14 }, "& .MuiRadio-root": { p: 0.875 } }}>
           <RadioGroup
             row
             aria-label="ประเภทการค้นหา"
@@ -119,25 +106,25 @@ export default function TrackingPage({ orientation }: { orientation: "vertical" 
             value={value}
             onChange={(e) => setValue(e.target.value)}
             placeholder={type === "receive_code" ? "กรอกเลขบิล" : type === "serial_no" ? "กรอกเลข SN" : "กรอกเลขอ้างอิง"}
-            className="min-w-0 flex-1"
+            className="min-w-0 flex-1 !h-[38px] !text-[13px]"
           />
           <button
             disabled={loading || !value.trim()}
-            className="flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 text-sm font-semibold text-white disabled:opacity-50"
+            className="flex h-[38px] shrink-0 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 text-[13px] font-semibold text-white disabled:opacity-50"
           >
-            <Search size={17} />
+            <Search size={15} />
             {loading ? "กำลังค้นหา..." : "ค้นหา"}
           </button>
         </div>
       </form>
       {error && (
-        <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-700">
+        <p role="alert" className="rounded-xl bg-red-50 p-3 text-[13px] text-red-700">
           {error}
         </p>
       )}
       {!error && !items.length && (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-5 py-12 text-center text-slate-500">
-          <PackageSearch className="mx-auto mb-3 text-slate-400" size={32} />
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-9 text-center text-slate-500">
+          <PackageSearch className="mx-auto mb-2.5 text-slate-400" size={28} />
           <p>{searched ? "ไม่พบข้อมูลที่ค้นหา" : "เลือกประเภทและกรอกข้อมูลเพื่อค้นหาพัสดุ"}</p>
         </div>
       )}
@@ -145,16 +132,16 @@ export default function TrackingPage({ orientation }: { orientation: "vertical" 
         const item = parcels.find((parcel) => parcel.serial_id === selectedSerials[groupKey]) || parcels[0];
         return (
           <article key={groupKey} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <div className="border-b border-slate-100 bg-slate-50/70 px-5 py-4">
+            <div className="border-b border-slate-100 bg-slate-50/70 px-4 py-3">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <h2 className="mt-1 break-all text-base font-bold text-slate-900">{item.receive_code}</h2>
+                  <h2 className="mt-0.5 break-all text-[15px] font-semibold text-slate-900">{item.receive_code}</h2>
                 </div>
                 <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-slate-600 ring-1 ring-slate-200">
                   {parcels.length} SN ในบิลนี้
                 </span>
               </div>
-              <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
                 <span className="text-slate-500">
                   ผู้ส่ง <span className="font-medium text-slate-700">{item.shipper_name || "-"}</span>
                 </span>
@@ -167,46 +154,63 @@ export default function TrackingPage({ orientation }: { orientation: "vertical" 
               </div>
             </div>
             <div className="grid lg:grid-cols-[minmax(300px,360px)_minmax(0,1fr)]">
-              <div className="min-w-0 border-b border-slate-100 p-4 lg:border-b-0 lg:border-r">
+              <div className="min-w-0 border-b border-slate-100 p-3 lg:border-b-0 lg:border-r">
                 <p className="mb-2 px-2 text-xs font-semibold text-slate-500">รายการ SN</p>
-                <div className="max-h-56 space-y-1 overflow-y-auto">
+                <List disablePadding component="div" aria-label={`รายการ SN ของบิล ${item.receive_code}`}
+                  sx={{
+                    maxHeight: { xs: "min(40dvh, 320px)", lg: "min(60dvh, 560px)" },
+                    overflowY: "auto", display: "grid", gap: 0.5,
+                  }}>
                   {parcels.map((parcel) => (
-                    <button
-                      type="button"
+                    <ListItemButton
                       key={`${parcel.serial_id}-${parcel.serial_no}`}
+                      selected={parcel === item}
+                      aria-pressed={parcel === item}
                       onClick={() => setSelectedSerials((current) => ({ ...current, [groupKey]: parcel.serial_id }))}
-                      className={`w-full rounded-lg px-3 py-2 text-left text-sm ${parcel === item ? "bg-blue-50 font-semibold text-blue-700" : "text-slate-600 hover:bg-slate-50"}`}
+                      sx={{
+                        minWidth: 0, borderRadius: 2, px: 1.25, py: 0.75, color: "#475569",
+                        "&.Mui-selected": { bgcolor: "#eff6ff", color: "#1d4ed8", boxShadow: "inset 3px 0 #2563eb" },
+                        "&.Mui-selected:hover": { bgcolor: "#dbeafe" },
+                      }}
                     >
-                      <span className="block overflow-x-auto whitespace-nowrap">{parcel.serial_no}</span>
-                      <span className="mt-0.5 block text-xs font-normal text-slate-500">
-                        {parcel.latest_status?.status_message || "ไม่มีสถานะล่าสุด"}
-                      </span>
-                    </button>
+                      <ListItemText
+                        sx={{ my: 0 }}
+                        primary={parcel.serial_no}
+                        secondary={parcel.latest_status?.status_message || "ไม่มีสถานะล่าสุด"}
+                        slotProps={{
+                          primary: { sx: { fontFamily: "inherit", fontSize: 13, fontWeight: parcel === item ? 600 : 400, overflowWrap: "anywhere" } },
+                          secondary: { sx: { fontFamily: "inherit", fontSize: 12, color: "#64748b", mt: 0.25 } },
+                        }}
+                      />
+                    </ListItemButton>
                   ))}
-                </div>
+                </List>
               </div>
-              <div className="min-w-0 p-5">
-                <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+              <div className="min-w-0 p-4">
+                <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <p className="text-xs text-slate-500">ประวัติของ SN</p>
-                    <p className="mt-1 break-all font-bold text-slate-800">{item.serial_no}</p>
+                    <p className="mt-0.5 break-all text-sm font-semibold text-slate-800">{item.serial_no}</p>
                   </div>
                   <span className="rounded-full bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700">
                     {item.latest_status?.status_message || "ไม่มีสถานะล่าสุด"}
                   </span>
                 </div>
-                {orientation === "vertical" ? <VerticalTimeline events={item.history} /> : <HorizontalTimeline events={item.history} />}
+                <TrackingTimeline events={item.history} />
+                {item.delivery && (
+                  <DeliveryProofs key={item.serial_id} delivery={item.delivery} serial={item.serial_no} bill={item.receive_code} />
+                )}
               </div>
             </div>
           </article>
         );
       })}
       {activeSearch && (page > 1 || hasMore) && (
-        <div className="flex items-center justify-center gap-4 text-sm">
+        <div className="flex items-center justify-center gap-3 text-[13px]">
           <button
             disabled={loading || page === 1}
             onClick={() => void search(activeSearch.type, activeSearch.value, page - 1)}
-            className="rounded-lg border px-4 py-2 disabled:opacity-40"
+            className="rounded-lg border px-3.5 py-1.5 disabled:opacity-40"
           >
             ก่อนหน้า
           </button>
@@ -214,7 +218,7 @@ export default function TrackingPage({ orientation }: { orientation: "vertical" 
           <button
             disabled={loading || !hasMore}
             onClick={() => void search(activeSearch.type, activeSearch.value, page + 1)}
-            className="rounded-lg border px-4 py-2 disabled:opacity-40"
+            className="rounded-lg border px-3.5 py-1.5 disabled:opacity-40"
           >
             ถัดไป
           </button>

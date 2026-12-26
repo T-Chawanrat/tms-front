@@ -44,8 +44,7 @@ const PendingReportReceive = lazy(() => import("../pages/Reports/PendingReportRe
 const PendingReportSn = lazy(() => import("../pages/Reports/PendingReportSn"));
 const ProductTruck = lazy(() => import("../pages/Warehouse/ProductTruck"));
 const ProductWarehouse = lazy(() => import("../pages/Warehouse/ProductWarehouse"));
-const TrackingVertical = lazy(() => import("../pages/Tracking/TrackingVertical"));
-const TrackingHorizontal = lazy(() => import("../pages/Tracking/TrackingHorizontal"));
+const TrackingPage = lazy(() => import("../pages/Tracking/TrackingPage"));
 const ProductWarehouseSerial = lazy(() => import("../pages/Warehouse/ProductWarehouseSerial"));
 const ProgramIssueReport = lazy(() => import("../pages/Support/ProgramIssueReport"));
 const ProgramVersions = lazy(() => import("../pages/Support/ProgramVersions"));
@@ -110,8 +109,7 @@ export default function AppRoutes() {
           <Route path="/pending-report/sn" element={<PendingReportSn />} />
           <Route path="/product-truck" element={<ProductTruck />} />
           <Route path="/product-warehouse" element={<ProductWarehouse />} />
-          <Route path="/parcel-tracking/vertical" element={<TrackingVertical />} />
-          <Route path="/parcel-tracking/horizontal" element={<TrackingHorizontal />} />
+          <Route path="/parcel-tracking/vertical" element={<TrackingPage />} />
           <Route path="/product-warehouse/serials" element={<ProductWarehouseSerial />} />
           <Route path="/program-issues" element={<ProgramIssueReport />} />
           <Route path="/program-versions" element={<ProgramVersions />} />

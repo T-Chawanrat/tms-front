@@ -16,7 +16,7 @@ import {
   emptyPackageRow,
   emptyReceiveForm,
 } from "./createReceiveConfig";
-import type { CustomerOption, GroupedRecipient, PackageRow, PaymentOption, ReceiveForm, RecipientOption, ShipperOption, ShipperROCodeOption, WarehouseOption } from "../../types/receive";
+import type { CustomerOption, GroupedRecipient, PackageRow, PaymentOption, ReceiveForm, RecipientOption, ShipperOption, WarehouseOption } from "../../types/receive";
 
 type OptionPagination = {
   page: number;
@@ -35,8 +35,7 @@ export default function CreateReceivePage() {
   const [shipperPagination, setShipperPagination] = useState<OptionPagination>({ page: 0, limit: 100, total: 0 });
   const [recipientPagination, setRecipientPagination] = useState<OptionPagination>({ page: 0, limit: 100, total: 0 });
 
-  const [roCodes, setRoCodes] = useState<ShipperROCodeOption[]>([]);
-  const [loadingROCodes, setLoadingROCodes] = useState(false);
+  const [documentImages, setDocumentImages] = useState<File[]>([]);
 
   const [recipientServiceDayIds, setRecipientServiceDayIds] = useState<number[]>([]);
   const [recipientTransitDays, setRecipientTransitDays] = useState<number | null>(null);
@@ -52,6 +51,23 @@ export default function CreateReceivePage() {
   const [expandedRecipientIds, setExpandedRecipientIds] = useState<Record<string, boolean>>({});
 
   const [packageRows, setPackageRows] = useState<PackageRow[]>([]);
+  const [documentIndex, setDocumentIndex] = useState("");
+  useEffect(() => {
+    if (form.is_document_return !== "Y") setDocumentIndex("");
+  }, [form.is_document_return]);
+
+  const documentOptions = useMemo(() => {
+    if (form.is_document_return !== "Y") return [];
+    let running = 1;
+    let item = 0;
+    return packageRows.flatMap((row, index) => {
+      const barcode = row.barcode?.trim();
+      return Array.from({ length: barcode ? 1 : Math.max(1, Number(row.qty) || 1) }, () => {
+        const sn = barcode || "SN " + String(running++).padStart(3, "0");
+        return { sn, index, value: String(++item) };
+      });
+    });
+  }, [form.is_document_return, packageRows]);
   const [packageForm, setPackageForm] = useState<PackageRow>(emptyPackageRow);
   const [editingPackageIndex, setEditingPackageIndex] = useState<number | null>(null);
 
@@ -96,13 +112,14 @@ export default function CreateReceivePage() {
     setRecipients([]);
     setShipperPagination({ page: 0, limit: 100, total: 0 });
     setRecipientPagination({ page: 0, limit: 100, total: 0 });
-    setRoCodes([]);
+    setDocumentImages([]);
     resetRecipientCalendar();
 
     setShipperSearch("");
     setRecipientSearch("");
     setExpandedRecipientIds({});
 
+    setDocumentIndex("");
     setPackageRows([]);
     setPackageForm(emptyPackageRow);
     setEditingPackageIndex(null);
@@ -256,28 +273,6 @@ export default function CreateReceivePage() {
     }
   };
 
-  const loadShipperROCodes = async (customerId: string, shipperId: string) => {
-    if (!customerId || !shipperId) {
-      setRoCodes([]);
-      return;
-    }
-
-    setLoadingROCodes(true);
-
-    try {
-      const res = await AxiosInstance.get(`/receives/options/ro-codes/${customerId}/${shipperId}`);
-
-      const data = Array.isArray(res.data) ? res.data : Array.isArray(res.data?.data) ? res.data.data : [];
-
-      setRoCodes(data);
-    } catch (err) {
-      console.error("LOAD SHIPPER RO CODES ERROR:", err);
-      setRoCodes([]);
-    } finally {
-      setLoadingROCodes(false);
-    }
-  };
-
   const loadRecipientCalendar = async (customerId: string, recipientDetailId: string) => {
     if (!customerId || !recipientDetailId) {
       resetRecipientCalendar();
@@ -397,8 +392,7 @@ export default function CreateReceivePage() {
       document_return: "",
     }));
 
-    setRoCodes([]);
-    loadShipperROCodes(form.customer_id, selectedShipperId);
+    setDocumentImages([]);
 
     setShowShipperModal(false);
   };
@@ -491,6 +485,7 @@ export default function CreateReceivePage() {
     if (editingPackageIndex === null) {
       setPackageRows((prev) => [...prev, nextRow]);
     } else {
+      setDocumentIndex("");
       setPackageRows((prev) => {
         const next = [...prev];
         next[editingPackageIndex] = nextRow;
@@ -502,6 +497,7 @@ export default function CreateReceivePage() {
   };
 
   const handleDeletePackage = (index: number) => {
+    setDocumentIndex("");
     setPackageRows((prev) => prev.filter((_, i) => i !== index));
   };
 
@@ -550,6 +546,9 @@ export default function CreateReceivePage() {
   };
 
   const validateReceive = () => {
+    if (form.is_document_return === "Y" && (!documentIndex || !documentOptions[Number(documentIndex) - 1])) {
+      return "กรุณาเลือก SN สำหรับเอกสารรับกลับ";
+    }
     if (!form.customer_id) return "กรุณาเลือกเจ้าของงาน";
     const isPickupRequested = form.is_pickup_customer === "Y" || form.is_pickup_shipper === "Y";
     if (!isPickupRequested && !form.assigned_warehouse_id) return "กรุณาเลือกคลังดูแลงาน";
@@ -568,8 +567,9 @@ export default function CreateReceivePage() {
     setForm(emptyReceiveForm);
     setShippers([]);
     setRecipients([]);
-    setRoCodes([]);
+    setDocumentImages([]);
     resetRecipientCalendar();
+    setDocumentIndex("");
     setPackageRows([]);
     setPackageForm(emptyPackageRow);
     setScanBarcode("");
@@ -634,7 +634,7 @@ export default function CreateReceivePage() {
           cod: form.is_cod === "Y" ? Number(form.cod || 0) : 0,
 
           is_document_return: form.is_document_return,
-          document_return_id: form.is_document_return === "Y" && form.document_return ? Number(form.document_return) : null,
+          document_item_number: form.is_document_return === "Y" ? Number(documentIndex) : null,
           is_pickup_customer: form.is_pickup_customer,
           is_pickup_shipper: form.is_pickup_shipper,
 
@@ -668,7 +668,13 @@ export default function CreateReceivePage() {
         })),
       };
 
-      const res = await AxiosInstance.post("/create/receives", payload);
+      const upload = new FormData();
+      const withImages = form.is_document_return === "Y" && documentImages.length > 0;
+      if (withImages) {
+        upload.append("payload", JSON.stringify(payload));
+        documentImages.forEach((file) => upload.append("images", file));
+      }
+      const res = await AxiosInstance.post("/create/receives", withImages ? upload : payload);
 
       const receiveCode = res.data?.receive_code || "-";
 
@@ -730,10 +736,10 @@ export default function CreateReceivePage() {
             form={form}
             payments={payments}
             warehouses={warehouses}
-            roCodes={roCodes}
+            documentImages={documentImages}
+            onDocumentImagesChange={setDocumentImages}
             loadingCustomers={loadingCustomers}
             loadingOptions={loadingOptions}
-            loadingROCodes={loadingROCodes}
             updateForm={updateForm}
             setForm={setForm}
             onOpenCustomerModal={() => setShowCustomerModal(true)}
@@ -751,6 +757,9 @@ export default function CreateReceivePage() {
             onAdd={openAddPackageModal}
             onDelete={handleDeletePackage}
             disabled={disablePackageActions}
+            documentOptions={form.is_document_return === "Y" ? documentOptions : undefined}
+            documentIndex={documentIndex}
+            onSelectDocument={setDocumentIndex}
           />
         </div>
 

@@ -620,6 +620,9 @@ type SerialTableProps = {
   serials: ReceiveSerialRow[];
 };
 
+const packageLabel = (serial: ReceiveSerialRow) =>
+  [serial.package_code, serial.package_name].filter(Boolean).join(" - ") || "-";
+
 function SerialTable({ loading, serials }: SerialTableProps) {
   if (loading) {
     return <div className="rounded-md border border-slate-200 bg-white px-3 py-4 text-center text-xs text-slate-500">กำลังโหลด Serial No...</div>;
@@ -647,8 +650,8 @@ function SerialTable({ loading, serials }: SerialTableProps) {
               <td className="whitespace-nowrap border-b border-slate-100 px-3 py-2 font-medium text-slate-900">{getText(serial.serial_no)}</td>
 
               <td className="max-w-[260px] border-b border-slate-100 px-3 py-2 text-slate-700">
-                <div className="truncate font-medium" title={`${getText(serial.package_id)} - ${getText(serial.package_name)}`}>
-                  {serial.package_id == null && !serial.package_name ? "-" : `#${getText(serial.package_id)} - ${getText(serial.package_name)}`}
+                <div className="truncate font-medium" title={packageLabel(serial)}>
+                  {packageLabel(serial)}
                 </div>
                 <div className="truncate text-[11px] text-slate-400" title={getText(serial.package_detail_name)}>
                   {getText(serial.package_detail_name)}

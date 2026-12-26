@@ -11,24 +11,22 @@ const formatTime = (value: string | null) => {
   return Number.isNaN(date.getTime()) ? value : date.toLocaleString("th-TH", { dateStyle: "medium", timeStyle: "short" });
 };
 
-function Timeline({ events, orientation }: { events: TrackingEvent[]; orientation: "vertical" | "horizontal" }) {
+export function TrackingTimeline({ events }: { events: TrackingEvent[] }) {
   if (!events.length) return <p className="text-sm text-slate-500">ยังไม่มีประวัติสถานะ</p>;
-  const horizontal = orientation === "horizontal";
-  return <div className={horizontal ? "overflow-x-auto pb-3" : ""}>
-    <Stepper orientation={orientation} activeStep={events.length - 1} alternativeLabel={horizontal} sx={{ ...(horizontal ? { minWidth: Math.max(400, events.length * 180) } : {}), "& .MuiStepLabel-label, & .MuiTypography-root": { fontFamily: "inherit" } }}>
+  return (
+    <Stepper orientation="vertical" activeStep={events.length - 1} sx={{
+      "& .MuiStepLabel-root": { py: 0.75 },
+      "& .MuiStepLabel-label": { fontFamily: "inherit", fontSize: 13 },
+      "& .MuiTypography-root": { fontFamily: "inherit", fontSize: 12, lineHeight: 1.5 },
+      "& .MuiStepIcon-root": { fontSize: 22 },
+      "& .MuiStepConnector-root": { ml: "11px" },
+      "& .MuiStepConnector-line": { minHeight: 18 },
+    }}>
       {events.map((event) => <Step key={event.id}>
         <StepLabel optional={<Typography variant="caption" color="text.secondary" component="div">{formatTime(event.datetime)}{event.warehouse_name && <><br />{event.warehouse_name}</>}</Typography>}>
           {event.status_message || `สถานะ ${event.status_id}`}
         </StepLabel>
       </Step>)}
     </Stepper>
-  </div>;
-}
-
-export function VerticalTimeline({ events }: { events: TrackingEvent[] }) {
-  return <Timeline events={events} orientation="vertical" />;
-}
-
-export function HorizontalTimeline({ events }: { events: TrackingEvent[] }) {
-  return <Timeline events={events} orientation="horizontal" />;
+  );
 }

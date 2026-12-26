@@ -1,3 +1,4 @@
+import DocReturnImages from "./DocReturnImages";
 import dayjs from "dayjs";
 import { useEffect } from "react";
 import DatePicker from "../../components/tms/form/DatePicker";
@@ -13,16 +14,16 @@ import {
   iconButtonClass,
   labelClass,
 } from "./createReceiveConfig";
-import type { PaymentOption, ReceiveForm, ShipperROCodeOption, UpdateReceiveForm, WarehouseOption } from "../../types/receive";
+import type { PaymentOption, ReceiveForm, UpdateReceiveForm, WarehouseOption } from "../../types/receive";
 
 type ReceiveHeaderFormProps = {
   form: ReceiveForm;
   payments: PaymentOption[];
   warehouses: WarehouseOption[];
-  roCodes: ShipperROCodeOption[];
+  documentImages: File[];
+  onDocumentImagesChange: (files: File[]) => void;
   loadingCustomers: boolean;
   loadingOptions: boolean;
-  loadingROCodes: boolean;
   updateForm: UpdateReceiveForm;
   setForm: React.Dispatch<React.SetStateAction<ReceiveForm>>;
   onOpenCustomerModal: () => void;
@@ -38,10 +39,10 @@ export default function ReceiveHeaderForm({
   form,
   payments,
   warehouses,
-  roCodes,
+  documentImages,
+  onDocumentImagesChange,
   loadingCustomers,
   loadingOptions,
-  loadingROCodes,
   updateForm,
   setForm,
   onOpenCustomerModal,
@@ -332,7 +333,7 @@ export default function ReceiveHeaderForm({
       </div>
 
       <div className="rounded-md border border-slate-200 bg-slate-50/70 p-2">
-        <div className="grid grid-cols-1 gap-2 xl:grid-cols-[296px_1fr_200px_370px]">
+        <div className="grid grid-cols-1 gap-2 xl:grid-cols-[296px_1fr_225px_345px]">
           <div className="grid grid-cols-[100px_190px] items-center gap-1.5">
             <RequiredLabel required className={labelClass}>ประเภทการจ่าย</RequiredLabel>
 
@@ -356,10 +357,10 @@ export default function ReceiveHeaderForm({
             />
           </div>
 
-          <div className="grid grid-cols-[40px_150px] items-center gap-1.5">
+          <div className="grid grid-cols-[40px_175px] items-center gap-1.5">
             <label className={labelClass}>COD</label>
 
-            <div className="grid grid-cols-[18px_125px] items-center gap-1.5">
+            <div className="grid grid-cols-[18px_150px] items-center gap-1.5">
               <input
                 type="checkbox"
                 className={checkboxInputClass}
@@ -398,36 +399,18 @@ export default function ReceiveHeaderForm({
             <div className="grid grid-cols-[18px_1fr] items-center gap-1.5">
               <input
                 type="checkbox"
+                aria-label="เอกสารรับกลับ"
                 className={checkboxInputClass}
                 checked={form.is_document_return === "Y"}
-                onChange={(e) =>
-                  setForm((prev) => ({
-                    ...prev,
-                    is_document_return: e.target.checked ? "Y" : "N",
-                    document_return: e.target.checked ? prev.document_return : "",
-                  }))
-                }
+                onChange={(event) => {
+                  const enabled = event.target.checked;
+                  if (!enabled) onDocumentImagesChange([]);
+                  updateForm("is_document_return", enabled ? "Y" : "N");
+                }}
               />
-
-              <Select
-                className="!h-9 !rounded-md !text-[13px] disabled:!bg-slate-100"
-                value={form.document_return}
-                disabled={form.is_document_return !== "Y" || loadingROCodes || !form.shipper_id}
-                onChange={(value) => updateForm("document_return", value)}
-                options={[
-                  {
-                    value: "",
-                    label: loadingROCodes
-                      ? "กำลังโหลด..."
-                      : !form.shipper_id
-                        ? "เลือกผู้ส่งก่อน"
-                        : roCodes.length === 0
-                          ? "ไม่มีรูปเอกสารรับกลับ"
-                          : "เลือกเอกสารรับกลับ",
-                  },
-                  ...roCodes.map((item) => ({ value: String(item.ro_code_id), label: `${item.ro_code} - ${item.ro_name}` })),
-                ]}
-              />
+              {form.is_document_return === "Y" && (
+                <DocReturnImages files={documentImages} onChange={onDocumentImagesChange} />
+              )}
             </div>
           </div>
         </div>

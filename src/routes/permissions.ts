@@ -12,7 +12,6 @@ const paths: Record<string, string> = {
   "/pickup": "RECEIVE_REPORT",
   "/receive-report": "RECEIVE_REPORT",
   "/parcel-tracking/vertical": "RECEIVE_REPORT",
-  "/parcel-tracking/horizontal": "RECEIVE_REPORT",
   "/receive-report-print/:receiveBusinessId": "RECEIVE_REPORT",
   "/label-print": "LABEL_PRINT",
   "/delivery-close": "DELIVERY_CLOSE",
