@@ -1,10 +1,14 @@
 import Input from "../../components/tms/form/Input";
 import RefreshButton from "../../components/tms/button/RefreshButton";
 import { useEffect, useMemo, useState } from "react";
-import { Printer, QrCode, Search, X } from "lucide-react";
+import { Ban, Lock, Pencil, Printer, QrCode, Search, X } from "lucide-react";
+import EditReceiveModal from "./EditReceiveModal";
+import { showErrorToast, showSuccessToast } from "../../utils/toast";
 import type { GridColDef, GridPaginationModel } from "@mui/x-data-grid";
 import { useNavigate } from "react-router-dom";
 import AxiosInstance from "../../services/apiClient";
+import { useAuth } from "../../context/AuthContext";
+import CancelReceiveModal from "./CancelReceiveModal";
 import DatePicker from "../../components/tms/form/DatePicker";
 import SearchableSelect from "../../components/tms/form/SearchableSelect";
 import DataGrid from "../../components/tms/table/DataGrid";
@@ -31,6 +35,11 @@ const formatOptionalMoney = (value: number | string | null | undefined) =>
 
 export default function ReceiveReport() {
   const navigate = useNavigate();
+  const { permissions, isSuperAdmin } = useAuth();
+  const canCancel = isSuperAdmin || permissions.includes("RECEIVE_CANCEL");
+  const canEdit = isSuperAdmin || permissions.includes("RECEIVE_EDIT");
+  const [editTarget, setEditTarget] = useState<ReceiveReportRow | null>(null);
+  const [cancelTarget, setCancelTarget] = useState<ReceiveReportRow | null>(null);
   const [rows, setRows] = useState<ReceiveReportRow[]>([]);
   const [summary, setSummary] = useState<ReceiveReportSummary | null>(null);
 
@@ -119,8 +128,8 @@ export default function ReceiveReport() {
       {
         field: "receive_code",
         headerName: "เลขที่บิล",
-        width: 210,
-        minWidth: 190,
+        width: 295,
+        minWidth: 240,
         renderCell: ({ row }) => (
           <button
             type="button"
@@ -128,10 +137,15 @@ export default function ReceiveReport() {
               event.stopPropagation();
               setSerialDetailTarget(row as ReceiveReportRow & { _gridId: string });
             }}
-            className="font-semibold text-blue-700 hover:text-blue-900 hover:underline"
+            className="inline-flex max-w-full items-center gap-2 font-semibold text-blue-700 hover:text-blue-900"
             title="กดเพื่อดูรายการ SN"
           >
-            {getText(row.receive_code)}
+            <span className="truncate hover:underline">{getText(row.receive_code)}</span>
+            {row.is_deleted === "Y" && (
+              <span className="shrink-0 rounded-md border border-red-300 bg-red-50 px-2 py-0.5 text-xs font-semibold text-red-700">
+                ยกเลิก
+              </span>
+            )}
           </button>
         ),
       },
@@ -184,8 +198,47 @@ export default function ReceiveReport() {
       { field: "recipient_name", headerName: "ผู้รับ", width: 200, minWidth: 180, valueGetter: (value) => getText(value) },
       { field: "tel", headerName: "เบอร์โทร", width: 140, minWidth: 130, valueGetter: (value) => getText(value) },
       { field: "province_name", headerName: "จังหวัด", width: 150, minWidth: 140, valueGetter: (value) => getText(value) },
+      ...(canEdit ? [{
+        field: "edit", headerName: "แก้ไขบิล", width: 90, align: "center", headerAlign: "center",
+        sortable: false, filterable: false,
+        renderCell: ({ row }) => row.edit_lock !== null ? (
+          <span title={row.edit_lock || "กรุณารีเฟรชรายการ"} className="inline-flex p-2 text-slate-400"><Lock size={16} /></span>
+        ) : (
+          <button type="button" aria-label={`แก้ไขบิล ${row.receive_code}`} title="แก้ไขบิล"
+            onClick={event => { event.stopPropagation(); setEditTarget(row); }}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100">
+            <Pencil size={16} />
+          </button>
+        ),
+      } satisfies GridColDef] : []),
+      ...(canCancel ? [{
+        field: "cancel",
+        headerName: "ยกเลิกบิล",
+        width: 100,
+        sortable: false,
+        filterable: false,
+        align: "center",
+        headerAlign: "center",
+        renderCell: ({ row }) => {
+          if (row.is_deleted === "Y" || !row.receive_business_id || !row.receive_code) return null;
+          return (
+            <button
+              type="button"
+              title="ยกเลิกบิล"
+              aria-label={`ยกเลิกบิล ${row.receive_code}`}
+              onClick={(event) => {
+                event.stopPropagation();
+                setCancelTarget(row);
+              }}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
+            >
+              <Ban size={16} />
+            </button>
+          );
+        },
+      } satisfies GridColDef] : []),
     ],
-    [],
+    [canCancel, canEdit, navigate],
   );
 
   const updateFilter = (name: keyof Filters, value: string) => {
@@ -263,6 +316,7 @@ export default function ReceiveReport() {
       setError(null);
 
       const params = buildReceiveReportQueryParams(appliedFilters, page, limit);
+      if (canEdit) params.set("edit_locks", "1");
       const res = await AxiosInstance.get(`/receive-report?${params.toString()}`);
 
       const nextRows: ReceiveReportRow[] = res.data?.data || [];
@@ -313,6 +367,10 @@ export default function ReceiveReport() {
   };
 
   const handleSearch = () => {
+    if (filters.receive_date_to && filters.receive_date_from > filters.receive_date_to) {
+      showErrorToast("วันที่เริ่มต้นต้องไม่เกินวันที่สิ้นสุด");
+      return;
+    }
     setPage(1);
     resetExpandedData();
     setAppliedFilters(filters);
@@ -348,10 +406,24 @@ export default function ReceiveReport() {
     fetchReport();
     fetchSummary();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [appliedFilters, page, limit]);
+  }, [appliedFilters, page, limit, canEdit]);
 
   return (
     <div className="flex h-[calc(100vh-61px)] w-full flex-col overflow-hidden bg-slate-50 px-1 py-2 text-slate-800">
+      {canEdit && editTarget && (
+        <EditReceiveModal bill={editTarget} onClose={() => setEditTarget(null)}
+          onSaved={() => { setEditTarget(null); showSuccessToast("แก้ไขบิลเรียบร้อยแล้ว"); handleRefresh(); }} />
+      )}
+      {canCancel && cancelTarget && (
+        <CancelReceiveModal
+          bill={cancelTarget}
+          onClose={() => setCancelTarget(null)}
+          onCancelled={() => {
+            setCancelTarget(null);
+            void fetchReport();
+          }}
+        />
+      )}
       <div className="mb-3 flex shrink-0 flex-wrap items-center justify-between gap-2">
         <div>
           <h1 className="text-base font-semibold text-slate-900">รายการบิล</h1>
@@ -365,17 +437,22 @@ export default function ReceiveReport() {
       </div>
 
       <div className="mb-3 shrink-0 rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
-        <div className="grid grid-cols-1 gap-2 lg:grid-cols-[160px_2fr_1.7fr_.8fr_auto] lg:items-center">
-          <div className="h-10">
+        <div className="grid grid-cols-1 items-center gap-2 md:grid-cols-2 xl:grid-cols-[155px_auto_155px_minmax(160px,1fr)_1.7fr_.7fr_auto]">
+          <div className="h-10" title="วันที่สร้างบิลเริ่มต้น">
             <DatePicker
               variant="form"
               value={filters.receive_date_from}
               onChange={(value) => updateFilter("receive_date_from", value)}
-              placeholder="Receive Date"
+              placeholder="วันที่เริ่มต้น"
             />
           </div>
 
-          <FilterInput value={filters.receive_code} onChange={(value) => updateFilter("receive_code", value)} placeholder="ค้นหา เลขที่บิล / SN / Reference" />
+          <span className="hidden text-xs text-slate-500 xl:block">ถึง</span>
+          <div className="h-10" title="วันที่สร้างบิลสิ้นสุด">
+            <DatePicker variant="form" value={filters.receive_date_to} minDate={filters.receive_date_from || null}
+              onChange={value => updateFilter("receive_date_to", value)} placeholder="วันที่สิ้นสุด" />
+          </div>
+          <FilterInput value={filters.receive_code} onChange={(value) => updateFilter("receive_code", value)} placeholder="DO / SN / Reference" />
 
           <FilterDropdown
             value={filters.customer_id}

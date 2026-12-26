@@ -111,6 +111,7 @@ export default function ManageShippers() {
     province_name: "",
 
     zip_code: "",
+    tax_id: "",
     tel: "",
     fax: "",
   };
@@ -278,6 +279,7 @@ export default function ManageShippers() {
       province_name: row.province_name || "",
 
       zip_code: row.zip_code || "",
+      tax_id: row.tax_id || "",
       tel: row.tel || "",
       fax: row.fax || "",
     });
@@ -502,6 +504,7 @@ export default function ManageShippers() {
       province_id: form.province_id || null,
 
       zip_code: form.zip_code || null,
+      tax_id: form.tax_id || null,
       tel: tel || null,
       fax: fax || null,
     };
@@ -915,6 +918,17 @@ export default function ManageShippers() {
                     clearAddress();
                   }}
                   onSelect={handleSelectAddress}
+                />
+              </div>
+
+              <div>
+                <RequiredLabel>เลขประจำตัวผู้เสียภาษี</RequiredLabel>
+                <Input
+                  placeholder="เลขประจำตัวผู้เสียภาษี"
+                  inputMode="numeric"
+                  maxLength={13}
+                  value={form.tax_id}
+                  onChange={(e) => handleChange("tax_id", cleanNumberInput(e.target.value))}
                 />
               </div>
 

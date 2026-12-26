@@ -17,8 +17,11 @@ const LogDeliveryTruck = lazy(() => import("../pages/Logs/LogDeliveryTruck"));
 const LogLabelPrint = lazy(() => import("../pages/Logs/LogLabelPrint"));
 const LogProductTruck = lazy(() => import("../pages/Logs/LogProductTruck"));
 const LogMoveUnload = lazy(() => import("../pages/Logs/LogMoveUnload"));
+const LogDriverReturn = lazy(() => import("../pages/Logs/LogDriverReturn"));
 const LogProductWarehouse = lazy(() => import("../pages/Logs/LogProductWarehouse"));
 const LogReceiveCreate = lazy(() => import("../pages/Logs/LogReceiveCreate"));
+const LogReceiveCancel = lazy(() => import("../pages/Logs/LogReceiveCancel"));
+const LogReceiveEdit = lazy(() => import("../pages/Logs/LogReceiveEdit"));
 const LogReceiveImport = lazy(() => import("../pages/Logs/LogReceiveImport"));
 const LogPickup = lazy(() => import("../pages/Logs/LogPickup"));
 const ManageAnnouncements = lazy(() => import("../pages/Management/ManageAnnouncements"));
@@ -81,8 +84,11 @@ export default function AppRoutes() {
           <Route path="/logs/label-print" element={<LogLabelPrint />} />
           <Route path="/logs/product-trucks" element={<LogProductTruck />} />
           <Route path="/logs/move-unload" element={<LogMoveUnload />} />
+          <Route path="/logs/driver-returns" element={<LogDriverReturn />} />
           <Route path="/logs/product-warehouses" element={<LogProductWarehouse />} />
           <Route path="/logs/receive-create" element={<LogReceiveCreate />} />
+          <Route path="/logs/receive-cancel" element={<LogReceiveCancel />} />
+          <Route path="/logs/receive-edit" element={<LogReceiveEdit />} />
           <Route path="/logs/receive-imports" element={<LogReceiveImport />} />
           <Route path="/logs/pickup" element={<LogPickup />} />
           <Route path="/manage/announcements" element={<ManageAnnouncements />} />

@@ -332,13 +332,15 @@ export default function ReceiveHeaderForm({
       </div>
 
       <div className="rounded-md border border-slate-200 bg-slate-50/70 p-2">
-        <div className="grid grid-cols-1 gap-2 xl:grid-cols-[345px_1fr_200px_370px]">
-          <div className="grid grid-cols-[88px_250px] items-center gap-1.5">
-            <label className={labelClass}>ประเภทการจ่าย</label>
+        <div className="grid grid-cols-1 gap-2 xl:grid-cols-[296px_1fr_200px_370px]">
+          <div className="grid grid-cols-[100px_190px] items-center gap-1.5">
+            <RequiredLabel required className={labelClass}>ประเภทการจ่าย</RequiredLabel>
 
             <Select
               className="!h-9 !rounded-md !text-[13px]"
-              value={String(form.payment_type_id)}
+              placeholder="เลือกประเภทการจ่าย"
+              aria-label="ประเภทการจ่าย"
+              value={form.payment_type_id}
               onChange={(value) => updateForm("payment_type_id", value)}
               options={payments.map((item) => ({ value: String(item.id), label: item.name }))}
             />

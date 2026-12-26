@@ -3,6 +3,7 @@ import type { Filters } from "../types/receiveReport";
 
 export const defaultReceiveReportFilters: Filters = {
   receive_date_from: dayjs().format("YYYY-MM-DD"),
+  receive_date_to: dayjs().format("YYYY-MM-DD"),
   receive_code: "",
   customer_id: "",
   to_warehouse_id: "",

@@ -1,3 +1,4 @@
+import BaseModal from "./BaseModal";
 import FormError from "../form/FormError";
 
 type Status = "ACTIVE" | "INACTIVE" | "MAINTENANCE";
@@ -22,18 +23,24 @@ export default function StatusModal({ open, current, loading = false, error, sho
   ];
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/40 p-4 font-thai" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-label="สถานะ" className="w-full max-w-[300px] animate-scaleIn rounded-2xl bg-white p-6 shadow-xl" onClick={(event) => event.stopPropagation()}>
-        <h3 className="mb-4 text-lg font-semibold text-slate-800">สถานะ</h3>
-        <FormError message={error} className="mb-4" />
-        <div className="flex flex-col gap-3">
-          {options.map((option) => (
-            <button key={option.value} type="button" disabled={loading || current === option.value} onClick={() => onChange(option.value)} className={`rounded-lg border px-4 py-2 ${current === option.value ? `cursor-not-allowed ${option.selectedColor}` : option.color} ${loading ? "opacity-60" : ""}`}>
+    <BaseModal open={open} title="สถานะ" size={300} loading={loading} closeOnEscape={false} onClose={onClose}>
+      <FormError message={error} className="mb-4" />
+      <div className="flex flex-col gap-3">
+        {options.map(option => {
+          const selected = current === option.value;
+          return (
+            <button
+              key={option.value}
+              type="button"
+              disabled={loading || selected}
+              onClick={() => onChange(option.value)}
+              className={`rounded-lg border px-4 py-2 ${selected ? option.selectedColor : option.color} disabled:cursor-not-allowed ${loading ? "opacity-60" : ""}`}
+            >
               {option.label}
             </button>
-          ))}
-        </div>
+          );
+        })}
       </div>
-    </div>
+    </BaseModal>
   );
 }

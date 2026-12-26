@@ -17,7 +17,7 @@ import AxiosInstance from "../../services/apiClient";
 import { useAuth } from "../../context/AuthContext";
 import AddressSearchDropdown from "../../components/tms/dropdown/AddressSearchDropdown";
 import RequiredLabel from "../../components/tms/form/RequiredLabel";
-import { removeSpaces } from "../../utils/textSanitizer";
+import { cleanNumberInput, removeSpaces } from "../../utils/textSanitizer";
 import type {
   AddressSearchRow,
   ApiRecipientRow,
@@ -335,6 +335,7 @@ export default function ManageRecipients() {
     district_id: "",
     province_id: "",
     zip_code: "",
+    tax_id: "",
     tel1: "",
     line_id: "",
     longitude: "",
@@ -578,6 +579,7 @@ export default function ManageRecipients() {
       district_id: "",
       province_id: "",
       zip_code: "",
+      tax_id: "",
       tel1: "",
       line_id: "",
     });
@@ -601,6 +603,7 @@ export default function ManageRecipients() {
       district_id: detail.district_id ? String(detail.district_id) : "",
       province_id: detail.province_id ? String(detail.province_id) : "",
       zip_code: detail.zip_code || "",
+      tax_id: detail.tax_id || "",
       tel1: detail.tel1 || "",
       line_id: detail.line_id || "",
       longitude: detail.longitude || "",
@@ -702,6 +705,7 @@ export default function ManageRecipients() {
           district_id: form.district_id || null,
           province_id: form.province_id || null,
           zip_code: form.zip_code || null,
+          tax_id: form.tax_id || null,
           tel1: form.tel1,
           line_id: form.line_id || null,
           longitude: form.longitude || null,
@@ -729,6 +733,7 @@ export default function ManageRecipients() {
             district_id: form.district_id || null,
             province_id: form.province_id || null,
             zip_code: form.zip_code || null,
+            tax_id: form.tax_id || null,
             tel1: form.tel1,
             line_id: form.line_id || null,
             longitude: form.longitude || null,
@@ -1269,6 +1274,17 @@ export default function ManageRecipients() {
                         }));
                       }}
                       onSelect={handleSelectAddress}
+                    />
+                  </div>
+
+                  <div>
+                    <RequiredLabel>เลขประจำตัวผู้เสียภาษี</RequiredLabel>
+                    <Input
+                      placeholder="เลขประจำตัวผู้เสียภาษี"
+                      inputMode="numeric"
+                      maxLength={13}
+                      value={form.tax_id}
+                      onChange={(e) => handleChange("tax_id", cleanNumberInput(e.target.value))}
                     />
                   </div>
 

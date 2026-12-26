@@ -23,6 +23,7 @@ export type RecipientDetail = {
   district_name?: string;
   province_name?: string;
   zip_code?: string;
+  tax_id?: string | null;
   tel1?: string;
   line_id?: string;
   longitude?: string | null;
@@ -52,6 +53,7 @@ export type ApiRecipientRow = {
   district_name?: string;
   province_name?: string;
   zip_code?: string;
+  tax_id?: string | null;
   tel1?: string;
   line_id?: string;
   longitude?: string | null;
@@ -99,6 +101,7 @@ export type RecipientForm = {
   district_id: string;
   province_id: string;
   zip_code: string;
+  tax_id: string;
   tel1: string;
   line_id: string;
   longitude: string;

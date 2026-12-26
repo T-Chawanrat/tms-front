@@ -558,6 +558,8 @@ export default function CreateReceivePage() {
     if (!form.address) return "กรุณาระบุที่อยู่ผู้รับ";
     if (!form.subdistrict_id) return "ข้อมูลตำบล/อำเภอ/จังหวัดไม่ครบ";
     if (!form.delivery_date) return "กรุณาระบุวันที่ส่ง";
+    if (!payments.some((item) => String(item.id) === form.payment_type_id)) return "กรุณาเลือกประเภทการจ่าย";
+    if (packageRows.length === 0) return "กรุณาเพิ่มรายการสินค้าอย่างน้อย 1 รายการ";
 
     return null;
   };
@@ -591,7 +593,7 @@ export default function CreateReceivePage() {
     const validationError = validateReceive();
 
     if (validationError) {
-      setError(validationError);
+      showErrorToast(validationError);
       return;
     }
 
@@ -626,7 +628,7 @@ export default function CreateReceivePage() {
           tel: form.tel || null,
 
           delivery_date: form.delivery_date || null,
-          payment_type_id: form.payment_type_id || null,
+          payment_type_id: form.payment_type_id,
 
           is_cod: form.is_cod,
           cod: form.is_cod === "Y" ? Number(form.cod || 0) : 0,

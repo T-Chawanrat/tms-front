@@ -25,6 +25,7 @@ export type ShipperForm = {
   district_name: string;
   province_name: string;
   zip_code: string;
+  tax_id: string;
   tel: string;
   fax: string;
 };
@@ -42,6 +43,7 @@ export type ShipperRow = {
   district_name?: string;
   province_name?: string;
   zip_code?: string;
+  tax_id?: string | null;
   tel?: string;
   fax?: string;
   is_deleted?: ShipperYesNo;

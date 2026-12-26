@@ -46,6 +46,9 @@ type ReceivePrintHeader = Omit<
   ReceivePrintItem,
   "serial_id" | "serial_no" | "package_name" | "package_detail_name" | "cost" | "cod" | "q" | "weight"
 > & {
+  shipper_tax_id?: string | null;
+  recipient_detail_name?: string | null;
+  recipient_tax_id?: string | null;
   customer_name?: string | null;
   from_warehouse_name?: string | null;
   total_qty?: string | number | null;
@@ -54,6 +57,8 @@ type ReceivePrintHeader = Omit<
 };
 
 type ReceivePrintResponse = { data?: { header?: ReceivePrintHeader; items?: ReceivePrintItem[] } };
+
+const paymentLabels: Record<number, string> = { 1: "เก็บเงินต้นทาง", 2: "เก็บเงินปลายทาง" };
 
 const getText = (value: unknown) => String(value ?? "").trim();
 const toNumber = (value: unknown) => {
@@ -145,6 +150,7 @@ export default function ReceiveReportPrint() {
     return () => window.cancelAnimationFrame(renderBarcode);
   }, [header?.receive_code, items.length, loading]);
 
+  const paymentLabel = paymentLabels[Number(header?.payment_type_id)];
   const totalCod = useMemo(() => toNumber(header?.total_cod), [header]);
   const totalCost = useMemo(() => toNumber(header?.total_cost), [header]);
   const itemPages = useMemo(() => {
@@ -290,7 +296,7 @@ export default function ReceiveReportPrint() {
                 </div>
                 <div className="w-full self-end text-right">
                   <div className="flex items-baseline justify-end gap-[2mm] whitespace-nowrap">
-                    <span className="inline-block -translate-y-[3mm] text-[13px] font-bold leading-none">ใบขนส่งสินค้า DELIVERY NOTE</span>
+                    <span className="inline-block -translate-y-[3mm] text-[13px] font-bold leading-none">ใบขนส่งสินค้า{paymentLabel ? ` / ${paymentLabel}` : ""}</span>
                   </div>
                   <canvas
                     ref={(canvas) => {
@@ -307,12 +313,18 @@ export default function ReceiveReportPrint() {
                   <div className="rounded-[2mm] border border-blue-200 p-[2mm]">
                     <div className="mb-[1mm] text-[10px] font-bold text-blue-800">FROM &nbsp; ผู้ส่ง: {getText(header.shipper_name)}</div>
                   <div>ที่อยู่: {getShipperAddress(header)}</div>
-                  <div>โทร: {getText(header.shipper_tel)}</div>
+                  <div>
+                    โทร: {getText(header.shipper_tel)}
+                    {getText(header.shipper_tax_id) && <span className="ml-3">เลขประจำตัวผู้เสียภาษี: {getText(header.shipper_tax_id)}</span>}
+                  </div>
                 </div>
                 <div className="rounded-[2mm] border border-blue-200 p-[2mm]">
-                  <div className="mb-[1mm] text-[10px] font-bold text-blue-800">TO &nbsp; ผู้รับ: {getText(header.recipient_name)}</div>
+                  <div className="mb-[1mm] text-[10px] font-bold text-blue-800">TO &nbsp; ผู้รับ: {getText(header.recipient_detail_name) || "-"}</div>
                   <div>ที่อยู่: {getAddress(header)}</div>
-                  <div>โทร: {getText(header.tel)}</div>
+                  <div>
+                    โทร: {getText(header.tel)}
+                    {getText(header.recipient_tax_id) && <span className="ml-3">เลขประจำตัวผู้เสียภาษี: {getText(header.recipient_tax_id)}</span>}
+                  </div>
                 </div>
               </section>
 
@@ -320,8 +332,8 @@ export default function ReceiveReportPrint() {
                 {[
                   ["เลขที่อ้างอิง", getText(header.reference_no) || "-"],
                   ["วันที่บิล", formatThaiDate(header.receive_date)],
-                  ["กำหนดส่ง", formatThaiDate(header.delivery_date)],
-                  ["การชำระเงิน", getText(header.payment_type_name)],
+                  ["กำหนดส่ง", formatThaiDate(header.delivery_date) || "-"],
+                  ["การชำระเงิน", getText(header.payment_type_name) || "-"],
                   ["COD ค่าสินค้า", formatMoney(totalCod)],
                 ].map(([label, value]) => (
                   <div key={String(label)} className="border-r border-blue-200 px-[2mm] pb-[2.5mm] pt-[1.5mm] last:border-r-0">

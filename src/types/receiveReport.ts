@@ -73,6 +73,10 @@ export type ReceiveSerialRow = {
 };
 
 export type ReceiveReportRow = {
+  edit_lock?: string | null;
+  source_type: string;
+  is_deleted: string | null;
+  bill_serial_count: number;
   receive_code: string | null;
   receive_business_id: number | null;
   reference_no?: string | null;
@@ -167,6 +171,7 @@ export type Pagination = {
 
 export type Filters = {
   receive_date_from: string;
+  receive_date_to: string;
   receive_code: string;
   customer_id: string;
   to_warehouse_id: string;

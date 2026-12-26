@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { GridColDef } from "@mui/x-data-grid";
+import dayjs from "dayjs";
+import Box from "@mui/material/Box";
 
 import AxiosInstance from "../../../services/apiClient";
 import { formatThaiDateTime } from "../../../utils/dateTime";
@@ -7,15 +9,36 @@ import { searchRows } from "../../../utils/searchRows";
 import { exportExcel } from "../../../utils/exportExcel";
 import DataGrid from "./DataGrid";
 import Input from "../form/Input";
+import DatePicker from "../form/DatePicker";
 import ExportExcelButton from "../button/ExportExcelButton";
 import RefreshButton from "../button/RefreshButton";
 
-type LogColumn = { field: string; headerName: string; width?: number; date?: boolean; valueGetter?: (value: unknown, row: Record<string, unknown>) => string };
+const dateRangeSx = {
+  "&& .MuiPickersInputBase-root": { backgroundColor: "#fff" },
+  "&& .MuiInputBase-root, && .MuiPickersInputBase-root, && .MuiInputBase-input, && .MuiInputAdornment-root": {
+    height: 32, minHeight: 32, maxHeight: 32, boxSizing: "border-box",
+  },
+  "&& .MuiInputBase-input, && .MuiPickersSectionList-root": {
+    paddingBlock: 0, fontSize: "12px", lineHeight: "32px",
+  },
+};
+
+type LogColumn = {
+  field: string;
+  headerName: string;
+  width?: number;
+  minWidth?: number;
+  flex?: number;
+  date?: boolean;
+  type?: "number";
+  valueGetter?: (value: unknown, row: Record<string, unknown>) => string | number;
+};
 type LogRow = Record<string, unknown> & { __logRowId: number; __rowNumber: number };
 
 const displayValue = (column: LogColumn, row: Record<string, unknown>) => {
   const rawValue = row[column.field];
   const value = column.valueGetter ? column.valueGetter(rawValue, row) : rawValue;
+  if (column.type === "number" && typeof value === "number") return value;
   return column.date ? formatThaiDateTime(value as string | null) : value == null || value === "" ? "-" : String(value);
 };
 
@@ -24,13 +47,21 @@ type LogGridPageProps = {
   endpoint: string;
   fields: LogColumn[];
   searchPlaceholder?: string;
+  detailColumn?: GridColDef;
+  dateFilterField?: string;
+  getSearchValues?: (row: Record<string, unknown>) => unknown[];
 };
 
-export default function LogGridPage({ title, endpoint, fields, searchPlaceholder = "ค้นหาข้อมูลในตาราง" }: LogGridPageProps) {
+export default function LogGridPage({
+  title, endpoint, fields, detailColumn, getSearchValues, searchPlaceholder = "ค้นหาข้อมูลในตาราง",
+  dateFilterField = fields.find(column => column.date && ["created_date", "created_at"].includes(column.field))?.field,
+}: LogGridPageProps) {
   const [rows, setRows] = useState<LogRow[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
 
   const loadLogs = useCallback(async () => {
     setLoading(true);
@@ -56,8 +87,16 @@ export default function LogGridPage({ title, endpoint, fields, searchPlaceholder
     void loadLogs();
   }, [loadLogs]);
 
-  const filteredRows = useMemo(() => searchRows(rows, search, (row) => fields.map((field) => displayValue(field, row)))
-    .map((row, index) => ({ ...row, __rowNumber: index + 1 })), [rows, search, fields]);
+  const filteredRows = useMemo(() => {
+    const matches = searchRows(rows, search, getSearchValues ?? (row => fields.map(field => displayValue(field, row))));
+    const filtered = dateFilterField && (from || to) ? matches.filter(row => {
+      const value = row[dateFilterField];
+      if (typeof value !== "string") return false;
+      const date = dayjs(value).format("YYYY-MM-DD");
+      return (!from || date >= from) && (!to || date <= to);
+    }) : matches;
+    return filtered.map((row, index) => ({ ...row, __rowNumber: index + 1 }));
+  }, [rows, search, fields, getSearchValues, dateFilterField, from, to]);
 
   const handleExport = () => {
     try {
@@ -76,8 +115,10 @@ export default function LogGridPage({ title, endpoint, fields, searchPlaceholder
   const columns = useMemo<GridColDef[]>(
     () => [
       { field: "__rowNumber", headerName: "#", width: 75, align: "center", headerAlign: "center", sortable: false, filterable: false },
+      ...(detailColumn ? [detailColumn] : []),
       ...fields.map(
-        ({ field, headerName, width, date, valueGetter }): GridColDef => ({
+        ({ field, headerName, width, date, valueGetter, ...options }): GridColDef => ({
+          ...options,
           field,
           headerName: headerName
             .split("_")
@@ -89,17 +130,29 @@ export default function LogGridPage({ title, endpoint, fields, searchPlaceholder
         }),
       ),
     ],
-    [fields],
+    [fields, detailColumn],
   );
 
   return (
     <div className="flex h-[calc(100vh-61px)] w-full flex-col overflow-hidden bg-slate-50 px-1 py-2 text-slate-800">
       <div className="mb-2 flex shrink-0 flex-wrap items-center justify-between gap-3">
         <h1 className="text-base font-semibold text-slate-900">{title}</h1>
-        <div className="flex flex-wrap items-center gap-2">
-        <Input aria-label={searchPlaceholder} value={search} onChange={(event) => setSearch(event.target.value)} placeholder={searchPlaceholder} className="!h-8 !w-[520px] max-w-full !rounded-md !text-xs" />
-        <ExportExcelButton onClick={handleExport} disabled={loading || filteredRows.length === 0} className="inline-flex h-8 items-center gap-1.5 rounded-md border border-emerald-200 bg-emerald-50 px-3 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 disabled:opacity-50" />
-        <RefreshButton onClick={() => void loadLogs()} loading={loading} className="inline-flex h-8 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50" />
+        <div className="flex max-w-full flex-wrap items-center gap-2">
+          <Input aria-label={searchPlaceholder} value={search} onChange={event => setSearch(event.target.value)}
+            placeholder={searchPlaceholder} className="!h-8 !w-[520px] max-w-full !rounded-md !text-xs" />
+          {dateFilterField && (
+            <Box sx={dateRangeSx} className="flex h-8 max-w-full items-center gap-2 text-xs text-slate-600">
+              <div className="w-40 min-w-0" title="วันที่เริ่มต้น">
+                <DatePicker variant="compact" value={from} onChange={setFrom} maxDate={to} placeholder="วันที่เริ่มต้น" />
+              </div>
+              <span>-</span>
+              <div className="w-40 min-w-0" title="วันที่สิ้นสุด">
+                <DatePicker variant="compact" value={to} onChange={setTo} minDate={from} placeholder="วันที่สิ้นสุด" />
+              </div>
+            </Box>
+          )}
+          <ExportExcelButton onClick={handleExport} disabled={loading || filteredRows.length === 0} className="inline-flex h-8 items-center gap-1.5 rounded-md border border-emerald-200 bg-emerald-50 px-3 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 disabled:opacity-50" />
+          <RefreshButton onClick={() => void loadLogs()} loading={loading} className="inline-flex h-8 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50" />
         </div>
       </div>
       {error && (
