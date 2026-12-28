@@ -73,6 +73,7 @@ const navItems: NavItem[] = [
       { name: "พัสดุในคลัง", path: "/product-warehouse", icon: <File size={20} /> },
       { name: "พัสดุบนรถ", path: "/product-truck", icon: <File size={20} /> },
       { name: "รถเข้ารับพัสดุ", path: "/pickup", icon: <File size={20} /> },
+      { name: "เปิด–ปิดไมล์", path: "/reports/driver-mileage", icon: <File size={20} /> },
       { name: "ตามเลขที่บิล", path: "/pending-report/receive", icon: <File size={20} /> },
       { name: "ตาม S/N", path: "/pending-report/sn", icon: <File size={20} /> },
       { name: "ตามใบรถกระจาย", path: "/pending-report/dt", icon: <File size={20} /> },

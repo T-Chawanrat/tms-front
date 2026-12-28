@@ -40,6 +40,7 @@ const MoveHub = lazy(() => import("../pages/Movement/MoveHub"));
 const MoveTkScan = lazy(() => import("../pages/Movement/MoveTkScan"));
 const NotFound = lazy(() => import("../pages/OtherPage/NotFound"));
 const PendingReportDt = lazy(() => import("../pages/Reports/PendingReportDt"));
+const DriverMileageReport = lazy(() => import("../pages/Reports/DriverMileageReport"));
 const PendingReportReceive = lazy(() => import("../pages/Reports/PendingReportReceive"));
 const PendingReportSn = lazy(() => import("../pages/Reports/PendingReportSn"));
 const ProductTruck = lazy(() => import("../pages/Warehouse/ProductTruck"));
@@ -51,6 +52,7 @@ const ProgramVersions = lazy(() => import("../pages/Support/ProgramVersions"));
 const ReceiveImport = lazy(() => import("../pages/Receive/ReceiveImport"));
 const ReceivePickup = lazy(() => import("../pages/Receive/ReceivePickup"));
 const ReceiveReport = lazy(() => import("../pages/Receive/ReceiveReport"));
+const SelectAddonBill = lazy(() => import("../pages/BillAddons/SelectAddonBill"));
 const ReceiveReportPrint = lazy(() => import("../pages/Receive/ReceiveReportPrint"));
 const RouteMap = lazy(() => import("../pages/Maps/RouteMap"));
 const SignIn = lazy(() => import("../pages/AuthPages/SignIn"));
@@ -105,6 +107,7 @@ export default function AppRoutes() {
           <Route path="/move" element={<MoveHub />} />
           <Route path="/move/tk/:sourceTruckLoadId/to/:targetTruckLoadId" element={<MoveTkScan />} />
           <Route path="/pending-report/dt" element={<PendingReportDt />} />
+          <Route path="/reports/driver-mileage" element={<DriverMileageReport />} />
           <Route path="/pending-report/receive" element={<PendingReportReceive />} />
           <Route path="/pending-report/sn" element={<PendingReportSn />} />
           <Route path="/product-truck" element={<ProductTruck />} />
@@ -116,6 +119,9 @@ export default function AppRoutes() {
           <Route path="/import" element={<ReceiveImport />} />
           <Route path="/pickup" element={<ReceivePickup />} />
           <Route path="/receive-report" element={<ReceiveReport />} />
+          <Route path="/bill-addons" element={<SelectAddonBill />}>
+            <Route path="print" element={null} />
+          </Route>
           <Route path="/receive-report-print/:receiveBusinessId" element={<ReceiveReportPrint />} />
           <Route path="/map" element={<RouteMap />} />
           <Route path="/delivery-truck-create" element={<TruckDeliveryCreate />} />
